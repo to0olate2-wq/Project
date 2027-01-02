@@ -1,0 +1,460 @@
+--------- beginning of system
+01-02 10:24:24.276   522  1964 D ActivityManager: freezer override set to true
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:24:24.277   522  1964 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:24:24.278   522  1964 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:24:24.280   522  1964 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:24:24.280   522  1964 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 1560 com.google.android.apps.wellbeing for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 1748 com.google.process.gservices for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:24:24.281   522  1964 D ActivityManager: sync unfroze 1510 android.process.acore for 19
+01-02 10:24:24.282   522  1964 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:24:24.282   522  1964 D ActivityManager: sync unfroze 2754 com.google.android.dialer for 19
+01-02 10:24:24.282   522  1964 D ActivityManager: sync unfroze 5967 com.google.android.gms for 19
+01-02 10:24:24.284   522  1964 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:24:24.286  4223  4399 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:24:24.317  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 10:24:24.324  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 10:24:24.324  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.falak.player fieldId=0 fieldName=null extras=null}, false)
+01-02 10:24:24.324  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 10:24:24.324  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 10:24:24.418  8332  8366 D EGL_emulation: app_time_stats: avg=1020.44ms min=62.10ms max=2675.70ms count=3
+01-02 10:24:24.752   522  2935 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 10:24:25.789   837   837 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:24:25.848   522   549 D OomAdjuster: Not killing cached processes
+01-02 10:24:27.701   837   837 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+--------- beginning of kernel
+01-02 10:24:28.170     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+01-02 10:24:29.853  8502  8502 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:24:29.854  8502  8502 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:24:29.863   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:24:29.863  8502  8503 I Gralloc4: mapper 4.x is not supported
+01-02 10:24:30.048     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:24:31.681  8332  8366 D EGL_emulation: app_time_stats: avg=1814.52ms min=45.41ms max=7032.83ms count=4
+01-02 10:24:34.330   522   609 D ActivityManager: freezing 1121 com.android.bluetooth
+01-02 10:24:34.330   522   609 D ActivityManager: freezing 1328 com.android.cellbroadcastreceiver
+01-02 10:24:34.330   522   609 D ActivityManager: freezing 1444 com.android.carrierconfig
+01-02 10:24:34.330   522   609 D ActivityManager: freezing 2422 com.android.localtransport
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 1718 com.android.printspooler
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 2430 com.android.carrierdefaultapp
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 3063 com.android.traceur
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 1771 com.google.android.googlesdksetup
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 3234 com.google.android.onetimeinitializer
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 1292 com.google.android.cellbroadcastreceiver
+01-02 10:24:34.331   522   609 D ActivityManager: freezing 2612 com.android.imsserviceentitlement
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 3534 com.android.camera2
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 3372 com.google.android.webview:webview_service
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 3590 com.android.dynsystem
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 3631 com.android.dynsystem:dynsystem
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 2042 com.android.providers.calendar
+01-02 10:24:34.332   522   609 D ActivityManager: freezing 4238 com.google.android.healthconnect.controller
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 4198 com.android.emergency
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 2538 com.android.externalstorage
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 2453 com.google.android.apps.wallpaper
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 5428 com.google.android.webview
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 4271 com.google.android.marvin.talkback
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 3814 com.google.android.projection.gearhead:shared
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 1976 com.google.android.partnersetup
+01-02 10:24:34.333   522   609 D ActivityManager: freezing 2310 com.google.android.tts
+01-02 10:24:34.334   522   609 D ActivityManager: freezing 1781 com.google.android.youtube
+01-02 10:24:34.334   522   609 D ActivityManager: freezing 3866 com.google.android.gm
+01-02 10:24:34.334   522   609 D ActivityManager: freezing 3732 com.google.android.configupdater
+01-02 10:24:34.334   522   609 D ActivityManager: freezing 1762 com.google.android.apps.youtube.music
+01-02 10:24:34.335   522   609 D ActivityManager: freezing 1049 com.android.settings
+01-02 10:24:34.335   522   609 D ActivityManager: freezing 5517 com.google.android.settings.intelligence
+01-02 10:24:34.335   522   609 D ActivityManager: freezing 1904 com.google.android.as.oss
+01-02 10:24:34.335   522   609 D ActivityManager: freezing 5441 com.google.android.googlequicksearchbox
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 6049 com.google.android.gms.ui
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 1978 com.google.process.gapps
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 2305 com.google.android.contacts
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 4223 com.google.android.apps.messaging
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 3840 com.google.android.rkpdapp
+01-02 10:24:34.336   522   609 D ActivityManager: freezing 3150 com.google.android.gms.unstable
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 2783 com.android.chrome
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 2257 android.process.media
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 1905 com.android.keychain
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 1560 com.google.android.apps.wellbeing
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 1748 com.google.process.gservices
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 838 com.google.android.permissioncontroller
+01-02 10:24:34.337   522   609 D ActivityManager: freezing 1510 android.process.acore
+01-02 10:24:34.338   522   609 D ActivityManager: freezing 2370 com.google.android.documentsui
+01-02 10:24:34.338   522   609 D ActivityManager: freezing 2754 com.google.android.dialer
+01-02 10:24:34.338   522   609 D ActivityManager: freezing 5967 com.google.android.gms
+01-02 10:24:35.850   522   602 D OomAdjuster: Not killing cached processes
+01-02 10:24:37.349  8552  8552 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:24:37.349  8552  8552 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:24:37.361   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:24:37.361  8552  8553 I Gralloc4: mapper 4.x is not supported
+01-02 10:24:37.545     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:24:37.709   837   837 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:24:38.496   522   613 D ActivityManager: sync unfroze 5967 com.google.android.gms for 6
+01-02 10:24:38.521   522   602 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 6
+01-02 10:24:38.526   522  1721 D ActivityManager: sync unfroze 1510 android.process.acore for 7
+01-02 10:24:38.533  3814  3814 I GH.IconVerifyService: triggerSource = BOOT_COMPLETE, componentState = 2
+01-02 10:24:38.541  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task SEND_GSA_HOME_REQUEST.
+01-02 10:24:38.546  5967  8555 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+01-02 10:24:38.561  5967  8555 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+01-02 10:24:38.565  5967  8555 I GmsDebugLogger: [73] 1801
+01-02 10:24:38.567  5967  8555 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+01-02 10:24:38.567  5967  8555 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-02 10:24:38.572  5890  5919 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:38.572  5890  7793 V NFC     : this device does not have NFC support
+01-02 10:24:38.573  5890  7793 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+01-02 10:24:38.573  5890  7793 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.573  5890  7793 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:38.576  5967  8555 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+01-02 10:24:38.576  5967  8555 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-02 10:24:38.580  5967  8556 W Vision  : Request for optional module download of ocr failed. Request again.
+01-02 10:24:38.580  5967  8556 W Vision  : Would have logged:
+01-02 10:24:38.580  5967  8556 W Vision  : # dsae@37884fe7
+01-02 10:24:38.580  5967  8556 I Vision  : Schedule retrying download ocr at 439328 with backoff 160 seconds
+01-02 10:24:38.583  5890  7793 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:4 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:38.590  5890  7523 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 26 uptime_millis: 26 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: Error when converting version: messages.android_20230529_03_RC01_alldpi.x86_64.phone
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: java.lang.NumberFormatException: For input string: "messages"
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at java.lang.Long.parseLong(Long.java:751)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at java.lang.Long.parseLong(Long.java:876)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.apps.gsa.staticplugins.ad.h.c(PG:3)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.apps.gsa.staticplugins.ad.h.g(PG:3)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.apps.gsa.staticplugins.ad.h.d(PG:267)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.apps.gsa.staticplugins.ad.h.a(PG:38)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.apps.gsa.staticplugins.ad.p.a(PG:1)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.common.util.concurrent.dx.a(PG:1)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.common.util.concurrent.cv.run(PG:4)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.common.util.concurrent.dz.run(PG:1)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.libraries.i.ae.run(PG:1)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.libraries.i.k.run(PG:2)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at com.google.android.libraries.i.p.run(PG:4)
+01-02 10:24:38.602  1778  2416 E ApplicationPropertiesBu: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:38.607  1778  2416 E ApplicationPropertiesBu: Date 2021-12-06T00:00:00Z is out of expected range.
+01-02 10:24:38.607  1778  2416 E ApplicationPropertiesBu: Date 2022-02-15T00:00:00Z is out of expected range.
+01-02 10:24:38.607  1778  2416 E ApplicationPropertiesBu: Date 2022-02-22T00:00:00Z is out of expected range.
+01-02 10:24:38.607  1778  2416 W A       : Exception while fetching versionCode for package[com.google.android.apps.tv.dreamx].
+01-02 10:24:38.607  1778  2416 W A       : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.dreamx
+01-02 10:24:38.607  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:256)
+01-02 10:24:38.607  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:216)
+01-02 10:24:38.607  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:210)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.h.d(PG:372)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.h.a(PG:38)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.p.a(PG:1)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.common.util.concurrent.dx.a(PG:1)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.common.util.concurrent.cv.run(PG:4)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.common.util.concurrent.dz.run(PG:1)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+01-02 10:24:38.607  1778  2416 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:38.607  1778  2416 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+01-02 10:24:38.607  1778  2416 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+01-02 10:24:38.607  1778  2416 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:38.607  1778  2416 W A       : Failed to fetch versionCode for package[com.google.android.apps.tv.dreamx].
+01-02 10:24:38.608  1778  2416 W A       : Exception while fetching versionCode for package[com.google.android.apps.tv.launcherx].
+01-02 10:24:38.608  1778  2416 W A       : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.launcherx
+01-02 10:24:38.608  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:256)
+01-02 10:24:38.608  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:216)
+01-02 10:24:38.608  1778  2416 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:210)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.h.d(PG:372)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.h.a(PG:38)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.apps.gsa.staticplugins.ad.p.a(PG:1)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.common.util.concurrent.dx.a(PG:1)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.common.util.concurrent.cv.run(PG:4)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.common.util.concurrent.dz.run(PG:1)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+01-02 10:24:38.608  1778  2416 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:38.608  1778  2416 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+01-02 10:24:38.608  1778  2416 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+01-02 10:24:38.608  1778  2416 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:38.608  1778  2416 W A       : Failed to fetch versionCode for package[com.google.android.apps.tv.launcherx].
+01-02 10:24:38.610  1778  7603 I A       : getModuleProperties: device does not support SoundTrigger recognition
+01-02 10:24:38.631   522  2281 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 6
+01-02 10:24:38.631   522  2281 W ProcessStats: Tracking association SourceState{a176b75 com.google.android.gms.persistent/10131 BFgs #13206} whose proc state 4 is better than process ProcessState{6ca48ab com.google.android.gms.unstable/10131 pkg=com.google.android.gms} proc state 14 (31 skipped)
+01-02 10:24:38.646  5967  5967 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+01-02 10:24:38.646  5967  5967 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+01-02 10:24:38.666  5890  5890 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:38.667  5890  5890 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:38.670   335  8564 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+01-02 10:24:38.671  3150  8162 D TrafficStats: tagSocket(101) with statsTag=0x1809, statsUid=-1
+01-02 10:24:38.680  5890  5890 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+01-02 10:24:38.680  5890  5890 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+01-02 10:24:38.683  3150  3150 W binder:3150_E: type=1400 audit(0.0:65): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+01-02 10:24:38.689  3150  8162 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 10:24:38.690  3150  8162 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 10:24:38.687  3150  3150 W binder:3150_E: type=1400 audit(0.0:66): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+01-02 10:24:38.705   522  1715 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:24:38.705  5890  5924 W GmsUrlRequestImpl: Content-Type header is overwritten.
+01-02 10:24:38.706   522  1715 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:24:38.706  8332  8332 I FalakHot: == cinema-search: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+01-02 10:24:38.707   522   539 I ActivityManager: Broadcast completed: result=0
+01-02 10:24:38.708   335  8575 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+01-02 10:24:38.709   335  8576 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-02 10:24:38.710   335  8577 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-02 10:24:38.718  5890  8570 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:38.724  5890  6126 I HeterodyneSyncer: Removed 0 invalid users [CONTEXT service_id=51 ]
+01-02 10:24:38.727  5890  5890 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:38.727  5890  5890 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:38.734   335  8577 I resolv  : res_nsend: used send_dg 168 terrno: 0
+01-02 10:24:38.734   335  8577 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+01-02 10:24:38.736  5890  7523 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.languageprofile.GcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:38.747   335  8576 I resolv  : res_nsend: used send_dg 264 terrno: 0
+01-02 10:24:38.747   335  8576 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+01-02 10:24:38.750  5890  6178 D TrafficStats: tagSocket(219) with statsTag=0x401, statsUid=10131
+01-02 10:24:38.755   335  8578 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+01-02 10:24:38.756   335  8579 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-02 10:24:38.758  5890  5895 I .gms.persistent: Compiler allocated 4906KB to compile void bwhy.D(java.util.Set, java.util.List, dmtw, java.lang.String, boolean, dzew, bwhx, java.util.LinkedHashMap, dhlq, boolean, edam)
+01-02 10:24:38.759   335  8580 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-02 10:24:38.766   335  8579 I resolv  : res_nsend: used send_dg 260 terrno: 0
+01-02 10:24:38.766   335  8579 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+01-02 10:24:38.767   335  8580 I resolv  : res_nsend: used send_dg 164 terrno: 0
+01-02 10:24:38.767   335  8580 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+01-02 10:24:38.769  5890  6178 D TrafficStats: tagSocket(272) with statsTag=0x1203, statsUid=10132
+01-02 10:24:38.796  5890  5924 W GLSUser : [AppCertManager] Exception while requesting key: 
+01-02 10:24:38.796  5890  5924 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:38.796  5890  5924 W GLSUser : Caused by: avvw: Parse Proto Exception.
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	... 6 more
+01-02 10:24:38.796  5890  5924 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+01-02 10:24:38.796  5890  5924 W GLSUser : 	... 9 more
+01-02 10:24:38.800  5890  7793 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 221 uptime_millis: 221 exec_start_elapsed_seconds: 439 [CONTEXT service_id=218 ]
+01-02 10:24:39.148   522   549 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 3
+01-02 10:24:39.150  5441  5441 I PhenotypeBackgroundRecv: Skipping com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+01-02 10:24:39.154  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+01-02 10:24:39.188  1778  8566 W A       : Can't format flag bindle_flags__velour_jar to integer.
+01-02 10:24:39.193  5890  6126 W BpBinder: Large outgoing transaction of 323892 bytes, interface descriptor , code 4
+01-02 10:24:39.199   522  1721 D ActivityManager: sync unfroze 1748 com.google.process.gservices for 7
+01-02 10:24:39.209  1778  2442 I BlobLobber: Canceling downloads: []
+01-02 10:24:39.214  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task BLOBLOBBER_SYNC.
+01-02 10:24:39.220  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.221  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.221  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.221  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.224  1778  2416 I FedAssExpListener: Fed-ass not supported for signed out users.
+01-02 10:24:39.224  1778  2416 I FedAssExpListener: Successfully processed experiments changed.
+01-02 10:24:39.225  1778  2416 I A       : NGA enabled in interactor.
+01-02 10:24:39.228   522  1715 W JobScheduler: Job didn't exist in JobStore: dcdfb3c #u0a132/-17 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:24:39.229  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task ON_EXPERIMENTS_UPDATED.
+01-02 10:24:39.232  1778  2870 I SNBWorker: Updating bootstrap data
+01-02 10:24:39.232  1778  2870 I MonetActivityIntentUtil: Initialization data file not found
+01-02 10:24:39.232  1778  2870 W A       : Root proto not found when parsing Uri agsa:/data?type=searchnow.TYPE_SEARCHNOW
+01-02 10:24:39.232  1778  2870 W A       : Root proto not found in extras.
+01-02 10:24:39.235  1778  2442 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+01-02 10:24:39.238  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPDATE_LAUNCHER_SHORTCUT.
+01-02 10:24:39.239  1778  2870 I SNBWorker: Updating TNG bootstrap data
+01-02 10:24:39.241  5890  5924 W BpBinder: Large outgoing transaction of 323892 bytes, interface descriptor , code 4
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+01-02 10:24:39.244  1778  2434 W A       : Can't format flag bindle_flags__velour_jar to integer.
+01-02 10:24:39.252  1778  2671 I BistoSettingsListener: listener created
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.252  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.257  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.257  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.257  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.257  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.257  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.267   522   920 W JobScheduler: Job didn't exist in JobStore: a72d94b #u0a132/-91 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:24:39.268  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.268  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.268  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.268  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.269  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.269  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.269  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.269   522   920 W JobScheduler: Job didn't exist in JobStore: eedc3f1 #u0a132/-151 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:24:39.270  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.270  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.271  5967  6122 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+01-02 10:24:39.273  5967  6122 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+01-02 10:24:39.274   522   920 W JobScheduler: Job didn't exist in JobStore: 393bf27 #u0a132/-189 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:24:39.277  5890  5890 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:39.277  5890  5890 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:24:39.283  1778  2442 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 358 seconds.
+01-02 10:24:39.285  1778  2423 I FedAssExpListener: Fed-ass not supported for signed out users.
+01-02 10:24:39.285  1778  2423 I FedAssExpListener: Successfully processed experiments changed.
+01-02 10:24:39.285  5967  5967 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-02 10:24:39.285  5967  5967 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-02 10:24:39.285  1778  2423 I A       : NGA enabled in interactor.
+01-02 10:24:39.287  1778  2442 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+01-02 10:24:39.289  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.289  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.300  5967  6122 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+01-02 10:24:39.308  5967  6132 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+01-02 10:24:39.310  1778  2870 W SearchServiceCore: Abort, client detached.
+01-02 10:24:39.311  5967  6272 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+01-02 10:24:39.311  5967  6122 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+01-02 10:24:39.313   522   920 W JobScheduler: Job didn't exist in JobStore: 72e0e10 #u0a132/-43 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:24:39.315  5967  6272 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-02 10:24:39.317  5967  6272 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-02 10:24:39.319  5967  6272 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-02 10:24:39.320  5967  6272 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-02 10:24:39.722   522  2712 D ActivityManager: freezer override set to true
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:24:39.722   522  2712 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:24:39.723   522  2712 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:24:39.724   522  2712 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:24:39.724   522  2712 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:24:39.727   522  2712 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:24:39.727   522  2712 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:24:39.727   522  2712 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:24:39.727   522  2712 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 1560 com.google.android.apps.wellbeing for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:24:39.728   522  2712 D ActivityManager: sync unfroze 2754 com.google.android.dialer for 19
+01-02 10:24:39.734   522  2712 D ActivityManager: freezer override set to false
+01-02 10:24:39.737  4223  4399 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40

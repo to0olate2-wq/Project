@@ -1,0 +1,275 @@
+--------- beginning of system
+01-02 10:26:31.361   522  1108 D ActivityManager: freezer override set to true
+01-02 10:26:31.361   522  1108 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:26:31.362   522  1108 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:26:31.363   522  1108 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 1748 com.google.process.gservices for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 1510 android.process.acore for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:26:31.365   522  1108 D ActivityManager: sync unfroze 5967 com.google.android.gms for 19
+01-02 10:26:31.366   522  1108 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:26:31.369  4223  4399 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:26:31.409  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 10:26:31.409  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 10:26:31.410  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.falak.player fieldId=0 fieldName=null extras=null}, false)
+01-02 10:26:31.410  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 10:26:31.416  1556  1556 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 10:26:31.493  9133  9167 D EGL_emulation: app_time_stats: avg=3337.17ms min=3337.17ms max=3337.17ms count=1
+01-02 10:26:31.836   522  2935 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 10:26:31.951   522   602 D OomAdjuster: Not killing cached processes
+01-02 10:26:31.955  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+01-02 10:26:31.963  1778  9124 I NetworkRecognitionRnr: Using pair HTTP connection
+01-02 10:26:31.964  1778  2869 W LocationOracle: getBestLocation(): no location is available
+01-02 10:26:31.966  1778  3274 I A       : [Upload] Connected
+01-02 10:26:31.972  1778  2416 W CronetNetworkRqstWrppr: Upload request without a content type.
+01-02 10:26:31.973  1778  2423 W LocationOracle: No location returned by GMS core getLastLocation()
+01-02 10:26:31.974  1778  1778 E A       : onError
+01-02 10:26:31.974  1778  1778 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+01-02 10:26:31.974  1778  1778 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:26:31.974  1778  1778 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 10:26:31.974  1778  1778 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:26:31.974  1778  1778 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:26:31.974  1778  1778 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-02 10:26:31.974  1778  1778 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-02 10:26:31.974  1778  1778 E A       : 	... 15 more
+01-02 10:26:31.974  1778  1778 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+01-02 10:26:31.974  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+01-02 10:26:31.974  1778  1778 E A       : 	... 12 more
+01-02 10:26:31.977  1778  3274 I NetworkRecognitionRnr: Using pair HTTP connection
+01-02 10:26:31.978  1778  2869 I A       : [Upload] Connected
+01-02 10:26:31.980  1778  1778 W A       : Failed to sync device settings.
+01-02 10:26:31.980  1778  1778 I A       : Retrying to sync device settings.
+01-02 10:26:31.980  1778  2671 W A       : Failed to get connectivityLock in 4000 ms
+01-02 10:26:31.980  1778  2671 W CronetNetworkRqstWrppr: Upload request without a content type.
+01-02 10:26:31.988   522  2703 W JobScheduler: Job didn't exist in JobStore: c062275 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:26:32.064   837   837 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:26:33.986   522  2703 D ConnectivityService: requestNetwork for uid/pid:10132/1778 activeRequest: null callbackRequest: 160 [NetworkRequest [ REQUEST id=160, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 10:26:33.989   335   386 I netd    : networkSetPermissionForNetwork(101, 0) <1.90ms>
+01-02 10:26:34.000   522   767 D ConnectivityService: NetReassign [160 : null → 101] [c 0] [a 9] [i 4]
+01-02 10:26:34.000   522   767 D ConnectivityService: reportNetworkConnectivity(100, false) by 10132
+01-02 10:26:34.000  1002  2029 D NetworkMonitor/100: Forcing reevaluation for UID 10132. Dns signal count: 0
+01-02 10:26:34.001  1002  9304 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.002  1002  9304 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.002  1002  9305 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.003  1002  9305 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.003   335  9306 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+01-02 10:26:34.004   335  9307 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+01-02 10:26:34.005   335  9306 I resolv  : res_nsend: used send_dg 256 terrno: 0
+01-02 10:26:34.005   335  9308 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+01-02 10:26:34.006   335  9308 I resolv  : res_nsend: used send_dg 160 terrno: 0
+01-02 10:26:34.006  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.007   335  9309 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+01-02 10:26:34.007  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.008  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.008  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.008  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.008  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.008  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.009  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.009  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.009  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.009  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.010  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.010  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.010  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.011  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.011  1002  1002 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.011  1002  9304 D NetworkMonitor/100: PROBE_DNS www.google.com 10ms OK 142.251.152.119,142.251.150.119,142.251.155.119,142.251.157.119,142.251.151.119,142.251.153.119,142.251.154.119,142.251.156.119,2001:4860:482b:7700::,2001:4860:482d:7700::,2001:4860:482c:7700::,2001:4860:4826:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:4829:7700::,2001:4860:482a:7700::
+01-02 10:26:34.013   335  9310 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+01-02 10:26:34.013   335  9311 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-02 10:26:34.013   335  9311 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7528cbabb990
+01-02 10:26:34.014   335  9311 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+01-02 10:26:34.014   335  9312 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-02 10:26:34.014   335  9312 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75283bac20d0
+01-02 10:26:34.014   335  9312 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+01-02 10:26:34.015  1002  9304 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.015   335  9307 I resolv  : res_nsend: used send_dg 75 terrno: 0
+01-02 10:26:34.018   335  9309 I resolv  : res_nsend: used send_dg 63 terrno: 0
+01-02 10:26:34.018  1002  1002 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.019  1002  1002 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+01-02 10:26:34.019  1002  9305 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 17ms OK 142.251.150.120,2001:4860:4826:7800::
+01-02 10:26:34.020   335  9314 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+01-02 10:26:34.020   335  9315 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-02 10:26:34.020   335  9316 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-02 10:26:34.020   335  9316 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75282bab2010
+01-02 10:26:34.020   335  9316 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+01-02 10:26:34.020   335  9315 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75282bab4070
+01-02 10:26:34.020   335  9315 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+01-02 10:26:34.021  1002  9305 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+01-02 10:26:34.039  1002  9305 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=20ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 02 Jan 2027 10:26:34 GMT], X-Android-Received-Millis=[1798885594039], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798885594032]}
+01-02 10:26:34.053  1002  9304 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=40ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 02 Jan 2027 10:26:34 GMT], X-Android-Received-Millis=[1798885594052], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798885594044]}
+01-02 10:26:34.054  1002  9303 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=53ms
+01-02 10:26:34.054   522   767 D ConnectivityService: [100 WIFI] validation passed
+01-02 10:26:35.596  1778  3275 W A       : [Download] response code: 400
+01-02 10:26:36.959  9319  9319 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:26:36.959  9319  9319 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:26:36.976   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:26:36.977  9319  9320 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+01-02 10:26:37.158     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:26:37.710   837   837 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:26:38.105   522   760 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+01-02 10:26:38.168  9133  9167 D EGL_emulation: app_time_stats: avg=1667.47ms min=47.74ms max=6446.74ms count=4
+01-02 10:26:41.076   837   837 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:26:41.380   522   609 D ActivityManager: freezing 1121 com.android.bluetooth
+01-02 10:26:41.380   522   609 D ActivityManager: freezing 1328 com.android.cellbroadcastreceiver
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 1444 com.android.carrierconfig
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 2422 com.android.localtransport
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 1718 com.android.printspooler
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 2430 com.android.carrierdefaultapp
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 3063 com.android.traceur
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 1771 com.google.android.googlesdksetup
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 3234 com.google.android.onetimeinitializer
+01-02 10:26:41.381   522   609 D ActivityManager: freezing 1292 com.google.android.cellbroadcastreceiver
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 2612 com.android.imsserviceentitlement
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 3534 com.android.camera2
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 3372 com.google.android.webview:webview_service
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 3590 com.android.dynsystem
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 3631 com.android.dynsystem:dynsystem
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 2042 com.android.providers.calendar
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 4238 com.google.android.healthconnect.controller
+01-02 10:26:41.382   522   609 D ActivityManager: freezing 4198 com.android.emergency
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 2538 com.android.externalstorage
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 2453 com.google.android.apps.wallpaper
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 5428 com.google.android.webview
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 4271 com.google.android.marvin.talkback
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 1976 com.google.android.partnersetup
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 2310 com.google.android.tts
+01-02 10:26:41.383   522   609 D ActivityManager: freezing 1781 com.google.android.youtube
+01-02 10:26:41.384   522   609 D ActivityManager: freezing 3866 com.google.android.gm
+01-02 10:26:41.384   522   609 D ActivityManager: freezing 3732 com.google.android.configupdater
+01-02 10:26:41.384   522   609 D ActivityManager: freezing 1762 com.google.android.apps.youtube.music
+01-02 10:26:41.385   522   609 D ActivityManager: freezing 1049 com.android.settings
+01-02 10:26:41.385   522   609 D ActivityManager: freezing 5517 com.google.android.settings.intelligence
+01-02 10:26:41.385   522   609 D ActivityManager: freezing 1904 com.google.android.as.oss
+01-02 10:26:41.386   522   609 D ActivityManager: freezing 6049 com.google.android.gms.ui
+01-02 10:26:41.386   522   609 D ActivityManager: freezing 1978 com.google.process.gapps
+01-02 10:26:41.386   522   609 D ActivityManager: freezing 2305 com.google.android.contacts
+01-02 10:26:41.386   522   609 D ActivityManager: freezing 4223 com.google.android.apps.messaging
+01-02 10:26:41.386   522   609 D ActivityManager: freezing 3840 com.google.android.rkpdapp
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 3814 com.google.android.projection.gearhead:shared
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 5441 com.google.android.googlequicksearchbox
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 3150 com.google.android.gms.unstable
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 2783 com.android.chrome
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 2257 android.process.media
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 1905 com.android.keychain
+01-02 10:26:41.387   522   609 D ActivityManager: freezing 1748 com.google.process.gservices
+01-02 10:26:41.388   522   609 D ActivityManager: freezing 1510 android.process.acore
+01-02 10:26:41.388   522   609 D ActivityManager: freezing 838 com.google.android.permissioncontroller
+01-02 10:26:41.388   522   609 D ActivityManager: freezing 2370 com.google.android.documentsui
+01-02 10:26:41.388   522   609 D ActivityManager: freezing 5967 com.google.android.gms
+01-02 10:26:44.081   837   837 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:26:44.510  9368  9368 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:26:44.511  9368  9368 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:26:44.524   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:26:44.524  9368  9369 I Gralloc4: mapper 4.x is not supported
+01-02 10:26:44.709     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:26:45.859   522  2703 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:26:45.862   522  2703 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:26:45.862   522   549 D OomAdjuster: Not killing cached processes
+01-02 10:26:45.863  9133  9133 I FalakHot: == cinema-search: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+01-02 10:26:45.864   522   539 I ActivityManager: Broadcast completed: result=0
+01-02 10:26:46.879   522  2703 D ActivityManager: freezer override set to true
+01-02 10:26:46.879   522  2703 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:26:46.879   522  2703 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:26:46.879   522  2703 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:26:46.879   522  2703 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:26:46.880   522  2703 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:26:46.881   522  2703 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:26:46.881   522  2703 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:26:46.882   522  2703 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:26:46.883   522  2703 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:26:46.884   522  2703 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 1748 com.google.process.gservices for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 1510 android.process.acore for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:26:46.885   522  2703 D ActivityManager: sync unfroze 5967 com.google.android.gms for 19
+01-02 10:26:46.889   522  2703 D ActivityManager: freezer override set to false
+01-02 10:26:46.904  4223  4342 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40

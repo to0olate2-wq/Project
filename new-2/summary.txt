@@ -1,0 +1,73 @@
+### classic-phone-scroll
+  Total frames rendered: 64
+  Janky frames: 63 (98.44%)
+  50th percentile: 150ms
+  90th percentile: 200ms
+  99th percentile: 550ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 4260 ms, 213 samples
+    147 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    47 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetSurface:-2  <-  (not the app's code)
+    1 × Object.wait:-2  <-  (not the app's code)
+    1 × ArrayList.add:473  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × JobSupport.makeCompletingOnce$kotlinx_coroutines_core:1  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  AppDates.time:12
+    1 × BackwardsCompatNode.onGloballyPositioned:3  <-  (not the app's code)
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × ChannelSegment.<init>:1  <-  ThemeKt.focusRing:90
+    1 × ClipKt.clipToBounds:1  <-  CardsKt.PosterCard-UcWoP3I:659
+    1 × MutableVector.contains:1  <-  ClassicHomeKt.ClassicHome:670
+    1 × SlotWriter.getCapacity:1  <-  ProfilesKt.ProfileCorner-942rkJo:91
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 96
+  Janky frames: 93 (96.88%)
+  50th percentile: 85ms
+  90th percentile: 150ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search: 2 letters, 0 found in 389 ms
+  search: 3 letters, 1440 found in 177 ms
+  search: 2 letters, 0 found in 28 ms
+  search: 3 letters, 1800 found in 243 ms
+  search: 5 letters, 1800 found in 209 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 320 ms, 16 samples
+    11 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × ImeTracingClientImpl.triggerClientDump:42  <-  (not the app's code)
+    1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    1 × NodeCoordinator.invalidateLayer:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+### cinema-phone-scroll
+  Total frames rendered: 55
+  Janky frames: 55 (100.00%)
+  50th percentile: 150ms
+  90th percentile: 200ms
+  99th percentile: 550ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 4020 ms, 201 samples
+    136 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    30 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    8 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2630
+    2 × AssetManager.nativeOpenXmlAsset:-2  <-  (not the app's code)
+    1 × Constraints.getMinWidth-impl:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × SnapshotKt.readable:2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:124
+    1 × Unsafe.putReferenceVolatile:-2  <-  (not the app's code)
+    1 × ComposerImpl.forceFreshInsertTable:1  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:639
+    1 × Task.<init>:1  <-  (not the app's code)
+    1 × HardwareRenderer.nSetName:-2  <-  (not the app's code)
+    1 × RectManager.dispatchCallbacks:159  <-  (not the app's code)
+    1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.get:527  <-  MarqueeBrowseKt$MarqueeBackdrop$1$3$1.invoke:544
+    1 × SnapshotIdSet.clear:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+### cinema-search
+  Total frames rendered: 6
+  Janky frames: 6 (100.00%)
+  50th percentile: 117ms
+  90th percentile: 150ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 0 ms, 0 samples

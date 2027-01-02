@@ -1,0 +1,157 @@
+--------- beginning of system
+01-02 10:22:12.082   522  1732 D ActivityManager: freezer override set to true
+01-02 10:22:12.082   522  1732 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:22:12.083   522  1732 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:22:12.083   522  1732 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:22:12.083   522  1732 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:22:12.084   522  1732 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:22:12.086   522  1732 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:22:12.086   522  1732 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:22:12.086   522  1732 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:22:12.086   522  1732 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:22:12.086   522  1732 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:22:12.087   522  1732 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:22:12.088   522  1732 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:22:12.088   522  1732 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:22:12.088   522  1732 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:22:12.088   522  1732 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:22:12.090   522  1732 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 1560 com.google.android.apps.wellbeing for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 1510 android.process.acore for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:22:12.091   522  1732 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:22:12.093   522  1732 D ActivityManager: sync unfroze 5967 com.google.android.gms for 19
+01-02 10:22:12.097   522  1732 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:22:12.117  5890  5890 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:22:12.119  4223  4399 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:22:12.128  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=292874, downTime=292874, deviceId=-1, source=0x1002, displayId=0, eventId=-736047653 }
+01-02 10:22:12.169  7464  7464 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10193; state: ENABLED
+01-02 10:22:12.174  7464  7499 D EGL_emulation: app_time_stats: avg=654.32ms min=46.26ms max=4556.29ms count=8
+01-02 10:22:12.533  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=293280, downTime=292874, deviceId=-1, source=0x1002, displayId=0, eventId=-105530715 }
+01-02 10:22:13.235  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=293982, downTime=293982, deviceId=-1, source=0x1002, displayId=0, eventId=-672223547 }
+01-02 10:22:13.283  7464  7499 D EGL_emulation: app_time_stats: avg=96.12ms min=43.77ms max=349.90ms count=11
+01-02 10:22:13.615  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=294362, downTime=293982, deviceId=-1, source=0x1002, displayId=0, eventId=-929219277 }
+01-02 10:22:13.761  7464  7497 I FalakSpell: 220 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:22:13.767  5967  6143 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+01-02 10:22:14.236  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=294983, downTime=294983, deviceId=-1, source=0x1002, displayId=0, eventId=-564595979 }
+01-02 10:22:14.265  7464  7464 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10193; state: ENABLED
+01-02 10:22:14.579  7464  7499 D EGL_emulation: app_time_stats: avg=157.56ms min=40.65ms max=819.68ms count=8
+01-02 10:22:14.648  7464  7497 I FalakSpell: 312 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:22:14.667  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=295395, downTime=294983, deviceId=-1, source=0x1002, displayId=0, eventId=-628701090 }
+01-02 10:22:15.290  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=296038, downTime=296038, deviceId=-1, source=0x1002, displayId=0, eventId=-236543129 }
+01-02 10:22:15.604  7464  7499 D EGL_emulation: app_time_stats: avg=82.70ms min=52.96ms max=117.21ms count=12
+01-02 10:22:15.607  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=296354, downTime=296038, deviceId=-1, source=0x1002, displayId=0, eventId=-123017188 }
+01-02 10:22:16.282  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=297027, downTime=297027, deviceId=-1, source=0x1002, displayId=0, eventId=-1025188082 }
+01-02 10:22:16.448   837   837 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:22:16.625  7464  7499 D EGL_emulation: app_time_stats: avg=82.63ms min=50.05ms max=109.32ms count=12
+01-02 10:22:16.628  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=297376, downTime=297027, deviceId=-1, source=0x1002, displayId=0, eventId=-722641047 }
+01-02 10:22:17.691   837   837 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:22:18.347   522  2719 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:22:18.348   522  2719 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:22:18.348   522   549 D OomAdjuster: Not killing cached processes
+01-02 10:22:18.349  7464  7464 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 3200 ms, 160 samples
+01-02 10:22:18.349  7464  7464 I FalakHot:   107 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   35 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   4 × Object.wait:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × EmptyList.size:0  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × AtomicLongFieldUpdater$CASUpdater.getAndIncrement:508  <-  CardsKt.PosterCard-UcWoP3I:659
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × HardwareRenderer.nCreateProxy:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2630
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × MathKt.roundToInt:4  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:479  <-  (not the app's code)
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × CombinedContext.<init>:1  <-  GlassKt$$ExternalSyntheticLambda28.invoke:49
+01-02 10:22:18.349  7464  7464 I FalakHot:   1 × SnapshotStateObserver$ObservedScopeMap.recordInvalidation:82  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1064
+01-02 10:22:18.349   522   539 I ActivityManager: Broadcast completed: result=0
+01-02 10:22:18.439  1778  1778 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+01-02 10:22:18.447  5967  7598 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+01-02 10:22:18.453  5967  7598 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+01-02 10:22:18.455  5967  7598 I GmsDebugLogger: [73] 1801
+01-02 10:22:18.457  5967  7598 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+01-02 10:22:18.457  5967  7598 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-02 10:22:18.460  5967  7598 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+01-02 10:22:18.460  5967  7598 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-02 10:22:18.460  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.460  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.461  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.461  1778  2870 I A       : Merging legacy hotword config map with new proto.
+01-02 10:22:18.461  1778  2870 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+01-02 10:22:18.461  1778  2870 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+01-02 10:22:18.461  1778  2870 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+01-02 10:22:18.461  1778  2870 I A       : Skipping. Expected model: 2 Found: 1
+01-02 10:22:18.461  1778  2870 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+01-02 10:22:18.462  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.462  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.462  1778  2870 I A       : Using proto config with mendel
+01-02 10:22:18.463  1778  2870 I MicroDetectionState: Should stop hotword detection immediately - true
+01-02 10:22:18.464  1778  5234 I NetworkRecognitionRnr: Using pair HTTP connection
+01-02 10:22:18.465  1778  2869 W LocationOracle: getBestLocation(): no location is available
+01-02 10:22:18.465  5967  7596 W Vision  : Request for optional module download of ocr failed. Request again.
+01-02 10:22:18.465  5967  7596 W Vision  : Would have logged:
+01-02 10:22:18.465  5967  7596 W Vision  : # dsae@37884fe7
+01-02 10:22:18.465  5967  7596 I Vision  : Schedule retrying download ocr at 299212 with backoff 80 seconds
+01-02 10:22:18.468  1778  2939 I A       : [Upload] Connected
+01-02 10:22:18.474  1778  2416 W CronetNetworkRqstWrppr: Upload request without a content type.
+01-02 10:22:18.475  1778  2434 W LocationOracle: No location returned by GMS core getLastLocation()
+01-02 10:22:18.477  1778  1778 E A       : onError
+01-02 10:22:18.477  1778  1778 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+01-02 10:22:18.477  1778  1778 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:22:18.477  1778  1778 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 10:22:18.477  1778  1778 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:22:18.477  1778  1778 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:22:18.477  1778  1778 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-02 10:22:18.477  1778  1778 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-02 10:22:18.477  1778  1778 E A       : 	... 15 more
+01-02 10:22:18.477  1778  1778 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+01-02 10:22:18.477  1778  1778 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+01-02 10:22:18.477  1778  1778 E A       : 	... 12 more
+01-02 10:22:18.477  1778  2939 I NetworkRecognitionRnr: Using pair HTTP connection
+01-02 10:22:18.479  1778  3275 I A       : [Upload] Connected
+01-02 10:22:18.480  1778  1778 W A       : Failed to sync device settings.
+01-02 10:22:18.480  1778  1778 I A       : Retrying to sync device settings.
+01-02 10:22:18.485   522   535 W JobScheduler: Job didn't exist in JobStore: 6d7cdd4 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-02 10:22:19.364   522   535 D ActivityManager: freezer override set to true
+01-02 10:22:19.365   522   535 D ActivityManager: freezer override set to false

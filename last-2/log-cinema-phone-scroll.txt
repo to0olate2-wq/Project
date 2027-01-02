@@ -1,0 +1,95 @@
+--------- beginning of system
+01-02 10:24:13.928   522  1721 D ActivityManager: freezer override set to true
+01-02 10:24:13.928   522  1721 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:24:13.928   522  1721 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:24:13.928   522  1721 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:24:13.928   522  1721 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:24:13.929   522  1721 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:24:13.930   522  1721 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:24:13.930   522  1721 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:24:13.930   522  1721 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:24:13.930   522  1721 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:24:13.930   522  1721 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:13.931   522  1721 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:24:13.931   522  1721 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:24:13.932   522  1721 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:24:13.933   522  1721 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:24:13.933   522  1721 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:24:13.933   522  1721 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:24:13.933   522  1721 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:24:13.933   522  1721 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:24:13.934   522  1721 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:24:13.935   522  1721 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:24:13.936   522  1721 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:24:13.936   522  1721 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:24:13.936   522  1721 D ActivityManager: sync unfroze 1978 com.google.process.gapps for 19
+01-02 10:24:13.936   522  1721 D ActivityManager: sync unfroze 2305 com.google.android.contacts for 19
+01-02 10:24:13.936   522  1721 D ActivityManager: sync unfroze 4223 com.google.android.apps.messaging for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 1560 com.google.android.apps.wellbeing for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 1748 com.google.process.gservices for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 838 com.google.android.permissioncontroller for 19
+01-02 10:24:13.938   522  1721 D ActivityManager: sync unfroze 1510 android.process.acore for 19
+01-02 10:24:13.939   522  1721 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:24:13.939   522  1721 D ActivityManager: sync unfroze 2754 com.google.android.dialer for 19
+01-02 10:24:13.939   522  1721 D ActivityManager: sync unfroze 5967 com.google.android.gms for 19
+01-02 10:24:13.943   522  1721 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:24:13.955  4223  4342 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:24:13.980  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=414725, downTime=414725, deviceId=-1, source=0x1002, displayId=0, eventId=-374080956 }
+01-02 10:24:14.014  8332  8332 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10194; state: ENABLED
+01-02 10:24:14.062  8332  8366 D EGL_emulation: app_time_stats: avg=756.25ms min=44.90ms max=4712.67ms count=7
+01-02 10:24:14.331  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=415075, downTime=414725, deviceId=-1, source=0x1002, displayId=0, eventId=-370978255 }
+01-02 10:24:15.017  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=415764, downTime=415764, deviceId=-1, source=0x1002, displayId=0, eventId=-123938608 }
+01-02 10:24:15.070  8332  8366 D EGL_emulation: app_time_stats: avg=123.03ms min=47.62ms max=413.96ms count=8
+01-02 10:24:15.324  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=416071, downTime=415764, deviceId=-1, source=0x1002, displayId=0, eventId=-13132682 }
+01-02 10:24:15.973  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=416720, downTime=416720, deviceId=-1, source=0x1002, displayId=0, eventId=-447609999 }
+01-02 10:24:16.121  8332  8366 D EGL_emulation: app_time_stats: avg=127.68ms min=44.36ms max=597.06ms count=8
+01-02 10:24:16.311  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=417058, downTime=416720, deviceId=-1, source=0x1002, displayId=0, eventId=-1053308041 }
+01-02 10:24:16.317  8332  8332 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10194; state: ENABLED
+01-02 10:24:17.045  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=417791, downTime=417791, deviceId=-1, source=0x1002, displayId=0, eventId=-935294503 }
+01-02 10:24:17.132  8332  8366 D EGL_emulation: app_time_stats: avg=109.64ms min=50.34ms max=370.09ms count=9
+01-02 10:24:17.395  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=418142, downTime=417791, deviceId=-1, source=0x1002, displayId=0, eventId=-78416692 }
+01-02 10:24:17.827   837   837 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:24:18.098  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=418845, downTime=418845, deviceId=-1, source=0x1002, displayId=0, eventId=-114496328 }
+01-02 10:24:18.191  8332  8366 D EGL_emulation: app_time_stats: avg=94.04ms min=46.02ms max=243.54ms count=11
+01-02 10:24:18.455  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=419202, downTime=418845, deviceId=-1, source=0x1002, displayId=0, eventId=-98979422 }
+01-02 10:24:19.194  8332  8366 D EGL_emulation: app_time_stats: avg=81.39ms min=50.11ms max=96.15ms count=12
+01-02 10:24:20.182   522  1721 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:24:20.183   522   549 D OomAdjuster: Not killing cached processes
+01-02 10:24:20.183  8332  8332 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 3600 ms, 180 samples
+01-02 10:24:20.183  8332  8332 I FalakHot:   120 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   46 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × PrecomputedText.createMeasuredParagraphs:479  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × -Collections.indexSegment:1  <-  CardsKt.PosterCard-UcWoP3I:659
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × Dimension.getEllipsizedRightPadding:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.get:527  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × Intrinsics.areEqual:1  <-  ArrangeUiKt$GroupMenu$2.invoke:2854
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × ArrayList.add:473  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × Intrinsics.checkNotNullParameter:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:6
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × ComposerImpl.startReplaceGroup:1  <-  CardsKt$Shelf$1$2.invoke:489
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × DerivedSnapshotState.currentRecord:1  <-  ClassicKt$$ExternalSyntheticLambda7.invoke:209
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × FontStyle.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × BLASTBufferQueue.nativeUpdate:-2  <-  (not the app's code)
+01-02 10:24:20.183  8332  8332 I FalakHot:   1 × NodeCoordinator.drawContainedDrawModifiers:1  <-  (not the app's code)
+01-02 10:24:20.184   522   539 I ActivityManager: Broadcast completed: result=0
+01-02 10:24:20.184   522  1721 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:24:21.200   522  1715 D ActivityManager: freezer override set to true
+01-02 10:24:21.201   522  1715 D ActivityManager: freezer override set to false

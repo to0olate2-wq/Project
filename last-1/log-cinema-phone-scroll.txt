@@ -1,0 +1,230 @@
+--------- beginning of system
+01-02 10:20:08.567   522   790 D ActivityManager: freezer override set to true
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 1121 com.android.bluetooth for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 1328 com.android.cellbroadcastreceiver for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 1905 com.android.keychain for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 1444 com.android.carrierconfig for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 2422 com.android.localtransport for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 1718 com.android.printspooler for 19
+01-02 10:20:08.568   522   790 D ActivityManager: sync unfroze 2430 com.android.carrierdefaultapp for 19
+01-02 10:20:08.569   522   790 D ActivityManager: sync unfroze 3063 com.android.traceur for 19
+01-02 10:20:08.570   522   790 D ActivityManager: sync unfroze 1771 com.google.android.googlesdksetup for 19
+01-02 10:20:08.570   522   790 D ActivityManager: sync unfroze 3234 com.google.android.onetimeinitializer for 19
+01-02 10:20:08.570   522   790 D ActivityManager: sync unfroze 1292 com.google.android.cellbroadcastreceiver for 19
+01-02 10:20:08.570   522   790 D ActivityManager: sync unfroze 2612 com.android.imsserviceentitlement for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 3534 com.android.camera2 for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 3372 com.google.android.webview:webview_service for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 3590 com.android.dynsystem for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 3631 com.android.dynsystem:dynsystem for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 2042 com.android.providers.calendar for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 4238 com.google.android.healthconnect.controller for 19
+01-02 10:20:08.571   522   790 D ActivityManager: sync unfroze 4198 com.android.emergency for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 2538 com.android.externalstorage for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 2453 com.google.android.apps.wallpaper for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 5428 com.google.android.webview for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 4271 com.google.android.marvin.talkback for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 3814 com.google.android.projection.gearhead:shared for 19
+01-02 10:20:08.572   522   790 D ActivityManager: sync unfroze 1976 com.google.android.partnersetup for 19
+01-02 10:20:08.573   522   790 D ActivityManager: sync unfroze 5441 com.google.android.googlequicksearchbox for 19
+01-02 10:20:08.573   522   790 D ActivityManager: sync unfroze 2310 com.google.android.tts for 19
+01-02 10:20:08.573   522   790 D ActivityManager: sync unfroze 1781 com.google.android.youtube for 19
+01-02 10:20:08.573   522   790 D ActivityManager: sync unfroze 3866 com.google.android.gm for 19
+01-02 10:20:08.573   522   790 D ActivityManager: sync unfroze 1762 com.google.android.apps.youtube.music for 19
+01-02 10:20:08.575   522   790 D ActivityManager: sync unfroze 2783 com.android.chrome for 19
+01-02 10:20:08.575   522   790 D ActivityManager: sync unfroze 2370 com.google.android.documentsui for 19
+01-02 10:20:08.575   522   790 D ActivityManager: sync unfroze 3840 com.google.android.rkpdapp for 19
+01-02 10:20:08.575   522   790 D ActivityManager: sync unfroze 1049 com.android.settings for 19
+01-02 10:20:08.575   522   790 D ActivityManager: sync unfroze 3150 com.google.android.gms.unstable for 19
+01-02 10:20:08.576   522   790 D ActivityManager: sync unfroze 6049 com.google.android.gms.ui for 19
+01-02 10:20:08.576   522   790 D ActivityManager: sync unfroze 1904 com.google.android.as.oss for 19
+01-02 10:20:08.579   522   790 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:20:08.591  5441  5451 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10132; state: ENABLED
+01-02 10:20:08.605  6049  6065 W .android.gms.ui: Suspending all threads took: 14.032ms
+01-02 10:20:08.618  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=169363, downTime=169363, deviceId=-1, source=0x1002, displayId=0, eventId=-488396949 }
+01-02 10:20:08.632   335  6687 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10156 0}
+01-02 10:20:08.633   335  6689 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-02 10:20:08.633   335  6689 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7528cbabb0d0
+01-02 10:20:08.633   335  6689 I resolv  : doQuery: rcode=0, ancount=8, return value=265
+01-02 10:20:08.633   335  6690 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-02 10:20:08.633   335  6690 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75299bab3350
+01-02 10:20:08.633   335  6690 I resolv  : doQuery: rcode=0, ancount=8, return value=169
+01-02 10:20:08.645  6422  6422 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at yyi.r(PG:5)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at yyi.b(PG:2)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at abqp.d(PG:4)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at agsb.c(PG:63)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at agsb.j(PG:38)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at agsb.d(PG:3)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at smg.run(PG:2)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at snu.run(PG:5)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at abpb.e(PG:5)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at zhp.f(PG:1)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at zhp.e(PG:1)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at zgl.run(PG:19)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at aosb.run(PG:3)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at yxr.run(PG:11)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: Caused by: efc
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	at zgl.run(PG:13)
+01-02 10:20:08.682  1762  2795 W YouTubeMusic: 	... 5 more
+01-02 10:20:08.689  6422  6466 D EGL_emulation: app_time_stats: avg=830.50ms min=50.13ms max=5207.83ms count=7
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at yyi.r(PG:5)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at yyi.b(PG:2)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at abqp.d(PG:4)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agsb.c(PG:63)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agsb.i(PG:4)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agsb.c(PG:92)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agsb.j(PG:38)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agsb.d(PG:3)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at smg.run(PG:2)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at snu.run(PG:5)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at abpb.e(PG:5)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at zhp.f(PG:1)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at zhp.e(PG:1)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at zgl.run(PG:19)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at aosb.run(PG:3)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at yxr.run(PG:11)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: Caused by: efc
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	at zgl.run(PG:13)
+01-02 10:20:08.759  1762  2795 W YouTubeMusic: 	... 5 more
+01-02 10:20:08.994  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=169741, downTime=169363, deviceId=-1, source=0x1002, displayId=0, eventId=-22622784 }
+01-02 10:20:09.772  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=170519, downTime=170519, deviceId=-1, source=0x1002, displayId=0, eventId=-530016234 }
+01-02 10:20:09.876  6422  6466 D EGL_emulation: app_time_stats: avg=131.18ms min=59.48ms max=446.09ms count=9
+01-02 10:20:10.074   157  6590 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+01-02 10:20:10.077  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=170824, downTime=170519, deviceId=-1, source=0x1002, displayId=0, eventId=-996296510 }
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at yyi.r(PG:5)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at yyi.b(PG:2)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at abqp.d(PG:4)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agsb.c(PG:63)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agsb.i(PG:4)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agsb.c(PG:92)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agsb.j(PG:38)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agsb.d(PG:3)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at smg.run(PG:2)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at snu.run(PG:5)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at abpb.e(PG:5)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at zhp.f(PG:1)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at zhp.e(PG:1)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at zgl.run(PG:19)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at aosb.run(PG:3)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at yxr.run(PG:11)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: Caused by: efc
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	at zgl.run(PG:13)
+01-02 10:20:10.378  1762  2795 W YouTubeMusic: 	... 5 more
+01-02 10:20:10.701  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=171448, downTime=171448, deviceId=-1, source=0x1002, displayId=0, eventId=-46554206 }
+01-02 10:20:10.973  6422  6466 D EGL_emulation: app_time_stats: avg=106.35ms min=45.20ms max=299.98ms count=10
+01-02 10:20:11.062  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=171809, downTime=171448, deviceId=-1, source=0x1002, displayId=0, eventId=-730322960 }
+01-02 10:20:11.065  6422  6422 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-02 10:20:11.093  5967  5967 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-02 10:20:11.095  5890  5890 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:20:11.745  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=172492, downTime=172492, deviceId=-1, source=0x1002, displayId=0, eventId=-307291913 }
+01-02 10:20:12.013  6422  6466 D EGL_emulation: app_time_stats: avg=101.00ms min=54.48ms max=318.74ms count=10
+01-02 10:20:12.132  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=172879, downTime=172492, deviceId=-1, source=0x1002, displayId=0, eventId=-20753389 }
+01-02 10:20:12.655   522   790 D OomAdjuster: Not killing cached processes
+01-02 10:20:12.763  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=173509, downTime=173509, deviceId=-1, source=0x1002, displayId=0, eventId=-824224823 }
+01-02 10:20:13.013  6422  6466 D EGL_emulation: app_time_stats: avg=80.85ms min=47.06ms max=124.33ms count=12
+01-02 10:20:13.090  4626  4626 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=173836, downTime=173509, deviceId=-1, source=0x1002, displayId=0, eventId=-691537603 }
+01-02 10:20:13.628  5890  5890 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at yyi.r(PG:5)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at yyi.b(PG:2)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at abqp.d(PG:4)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agsb.c(PG:63)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agsb.i(PG:4)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agsb.c(PG:92)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agsb.j(PG:38)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agsb.d(PG:3)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at smg.run(PG:2)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at snu.run(PG:5)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at abpb.e(PG:5)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at zhp.f(PG:1)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at zhp.e(PG:1)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at zgl.run(PG:19)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at aosb.run(PG:3)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at yxr.run(PG:11)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: Caused by: efc
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	at zgl.run(PG:13)
+01-02 10:20:13.717  1762  2795 W YouTubeMusic: 	... 5 more
+01-02 10:20:14.445  5967  5967 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+01-02 10:20:14.453  5967  5967 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+01-02 10:20:14.738   522   790 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:20:14.738   522   790 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:20:14.739  6422  6422 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 3480 ms, 174 samples
+01-02 10:20:14.739  6422  6422 I FalakHot:   98 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:20:14.739  6422  6422 I FalakHot:   33 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:20:14.739  6422  6422 I FalakHot:   11 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:20:14.739  6422  6422 I FalakHot:   3 × Object.wait:-2  <-  (not the app's code)
+01-02 10:20:14.739  6422  6422 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:52
+01-02 10:20:14.739  6422  6422 I FalakHot:   2 × BLASTBufferQueue.nativeCreate:-2  <-  (not the app's code)
+01-02 10:20:14.739  6422  6422 I FalakHot:   2 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × ImageDecoder.nDecodeBitmap:-2  <-  BrandKt.Backdrop:92
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × LayoutNode.get_children$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × SnapshotIdSet.set:1  <-  GlassKt$$ExternalSyntheticLambda1.invoke:273
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × ArrayList.add:488  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:261
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × Constraints.equals-impl0:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × Object.wait:-2  <-  LibraryViewModel.<init>:384
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × RealInterceptorChain.proceed:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:20:14.739  6422  6422 I FalakHot:   1 × RenderNode.getUniqueId:1561  <-  (not the app's code)
+01-02 10:20:14.739   522   539 I ActivityManager: Broadcast completed: result=0
+01-02 10:20:15.081  5967  5967 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+01-02 10:20:15.128   522   609 D ActivityManager: freezing 5517 com.google.android.settings.intelligence
+01-02 10:20:15.128   522   609 D ActivityManager: freezing 2257 android.process.media
+01-02 10:20:15.128   522   609 D ActivityManager: freezing 3732 com.google.android.configupdater
+01-02 10:20:15.132  5890  5890 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+01-02 10:20:15.773   522   790 D ActivityManager: freezer override set to true
+01-02 10:20:15.773   522   790 D ActivityManager: sync unfroze 3732 com.google.android.configupdater for 19
+01-02 10:20:15.773   522   790 D ActivityManager: sync unfroze 2257 android.process.media for 19
+01-02 10:20:15.773   522   790 D ActivityManager: sync unfroze 5517 com.google.android.settings.intelligence for 19
+01-02 10:20:15.787  6422  6466 D EGL_emulation: app_time_stats: avg=274.75ms min=43.42ms max=2077.70ms count=10
+01-02 10:20:15.838   522   790 D ActivityManager: freezer override set to false

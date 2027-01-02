@@ -1,0 +1,69 @@
+### classic-phone-scroll
+  Total frames rendered: 70
+  Janky frames: 69 (98.57%)
+  50th percentile: 150ms
+  90th percentile: 150ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 3140 ms, 157 samples
+    112 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    35 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × Object.wait:-2  <-  (not the app's code)
+    2 × MutableObjectList.add:1  <-  PlacesKt.PageMemory:242
+    1 × ContextThemeWrapper.getResources:128  <-  ProfilesKt.AvatarImage:581
+    1 × LayoutNode.getMeasurePending$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+    1 × CalculateMatrixToWindowApi29.calculateMatrixToWindow-EL8BTi8:13  <-  (not the app's code)
+    1 × Message.recycleUnchecked:327  <-  (not the app's code)
+    1 × ResourcesCompat.loadFont:40  <-  GridKt$$ExternalSyntheticLambda7.invoke:2630
+    1 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:52
+### classic-search
+  Total frames rendered: 103
+  Janky frames: 100 (97.09%)
+  50th percentile: 69ms
+  90th percentile: 150ms
+  99th percentile: 200ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search: 3 letters, 1440 found in 165 ms
+  search: 2 letters, 0 found in 24 ms
+  search: 1 letters, 4501 found in 255 ms
+  search: 3 letters, 1800 found in 136 ms
+  search: 4 letters, 1800 found in 72 ms
+  search: 5 letters, 1800 found in 149 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 320 ms, 16 samples
+    11 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.compareAndSet:507  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1248
+    1 × SizeElement.<init>:1  <-  MarqueeBrowseKt$RankShelf$lambda$168$lambda$167$$inlined$itemsIndexed$default$3.invoke:179
+    1 × Unsafe.unpark:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × SparseArray.get:125  <-  Hls$Key.process:53
+    1 × AndroidCanvas.drawRoundRect:1  <-  (not the app's code)
+### cinema-phone-scroll
+  Total frames rendered: 51
+  Janky frames: 51 (100.00%)
+  50th percentile: 150ms
+  90th percentile: 150ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 3200 ms, 160 samples
+    107 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    35 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × Object.wait:-2  <-  (not the app's code)
+    1 × EmptyList.size:0  <-  (not the app's code)
+    1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × AtomicLongFieldUpdater$CASUpdater.getAndIncrement:508  <-  CardsKt.PosterCard-UcWoP3I:659
+    1 × HardwareRenderer.nCreateProxy:-2  <-  (not the app's code)
+    1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2630
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+    1 × MathKt.roundToInt:4  <-  (not the app's code)
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:479  <-  (not the app's code)
+    1 × CombinedContext.<init>:1  <-  GlassKt$$ExternalSyntheticLambda28.invoke:49
+    1 × SnapshotStateObserver$ObservedScopeMap.recordInvalidation:82  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1064
+### cinema-search
+  Total frames rendered: 6
+  Janky frames: 6 (100.00%)
+  50th percentile: 101ms
+  90th percentile: 121ms
+  99th percentile: 121ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
