@@ -1,0 +1,6 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+WindowGlassTest > calmAtFirstAndClearerWhenPicked STARTED
+WindowGlassTest > calmAtFirstAndClearerWhenPicked PASSED
+WindowGlassTest > wordsReadOverTheBrightestPicture STARTED
+WindowGlassTest > wordsReadOverTheBrightestPicture PASSED
