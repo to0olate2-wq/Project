@@ -170,6 +170,9 @@ internal fun PreviewPicture(
     var trouble by remember { mutableStateOf<String?>(null) }
     val tell by androidx.compose.runtime.rememberUpdatedState(onTrouble)
     LaunchedEffect(trouble) { tell?.invoke(trouble) }
+    // Refusals so far that may pass, and how often this channel was asked for again after one.
+    var failures by remember { mutableStateOf(0) }
+    var tries by remember { mutableStateOf(0) }
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
     var view by remember { mutableStateOf<PlayerView?>(null) }
@@ -191,13 +194,16 @@ internal fun PreviewPicture(
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
                     status = PreviewStatus.PLAYING
+                    sniffHolder.played = true
                     trouble = null
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 status = PreviewStatus.FAILED
-                trouble = Refusal.code(error)?.let { Refusal.short(it) } ?: "This channel isn't opening right now"
+                val no = Refusal.code(error)
+                trouble = no?.let { Refusal.short(it) } ?: "This channel isn't opening right now"
+                failures = if (no != null && Refusal.mayPass(no)) failures + 1 else 0
             }
         }
         exo.addListener(listener)
@@ -282,6 +288,9 @@ internal fun PreviewPicture(
     LaunchedEffect(ch.id, ch.url, exo) {
         status = PreviewStatus.LOADING
         trouble = null
+        tries = 0
+        failures = 0
+        sniffHolder.played = false
         exo.stop()
         exo.clearMediaItems()
         // (12.6) The channel just left with VLC is still letting go of the provider's connection.
@@ -300,7 +309,7 @@ internal fun PreviewPicture(
         if (ch.referrer.isNotBlank()) http.setDefaultRequestProperties(mapOf("Referer" to ch.referrer))
         val data = DefaultDataSource.Factory(context, http)
         // (9.3) Opened as the full player opens it (ExoBuild.source), so the full player can go on with it.
-        val source = ExoBuild.source(data, url, ch.name, sniffHolder.sniffer).second
+        val source = ExoBuild.source(data, url, ch.name, sniffHolder.sniffer) { sniffHolder.played }.second
         shownUrl = url
         // (11.9, the owner: the same channel on Home and full screen) Classic's Home follows the channel watched last, so
         // opening one changed its picture just as the player covered the page: it started under it, after the page's
@@ -317,6 +326,15 @@ internal fun PreviewPicture(
         exo.setMediaSource(source)
         exo.prepare()
         exo.playWhenReady = true
+    }
+    // (12.6) Refused: said at once, and asked for again while the page stays on it (ExoPlayer did that before saying anything).
+    LaunchedEffect(failures, ch.id) {
+        if (failures == 0 || tries >= 3) return@LaunchedEffect
+        kotlinx.coroutines.delay(2_500L * (tries + 1))
+        if (status != PreviewStatus.FAILED || PreviewHandoff.isGone(exo) || exo.playerError == null) return@LaunchedEffect
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
+        tries++
+        exo.prepare()
     }
     Box(modifier, contentAlignment = Alignment.Center) {
         AndroidView(
@@ -515,6 +533,9 @@ internal object PreviewHandoff {
     /** The caption finder a small picture's stream is opened with; the full player gets its news once it takes over. */
     class SnifferHolder {
         @Volatile var onChange: (() -> Unit)? = null
+
+        /** (12.6) Its picture came: a refusal after that is tried again by ExoPlayer itself ([Refusal.Policy]). */
+        @Volatile var played = false
         val sniffer = app.falak.player.player.CaptionSniffer { onChange?.invoke() }
     }
 

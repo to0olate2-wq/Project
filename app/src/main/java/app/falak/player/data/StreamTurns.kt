@@ -35,6 +35,7 @@ object StreamTurns : Interceptor {
     /** Never waited for longer, where a stream of our own stays open (a recording): before asking, and once refused. */
     private const val CLOSING_MS = 400L
     private const val REFUSED_MS = 1_200L
+    private const val SETTLE_MS = 100L
 
     /** Larger than any part of a list (HLS): a film, held open as long as it plays. */
     private const val HELD_BYTES = 24L shl 20
@@ -84,7 +85,12 @@ object StreamTurns : Interceptor {
             first = got
         }
         val h = synchronized(hosts) { of(name) }
-        if (first == null && synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain, CLOSING_MS)
+        if (first == null && synchronized(hosts) { h.single }) {
+            if (synchronized(hosts) { h.open > 0 }) untilClosed(h, chain, CLOSING_MS)
+            // (The provider hears of it a moment later: asked at once it refused, and the next try was later than this.)
+            val settled = synchronized(hosts) { if (h.closedAt < 0) 0L else h.closedAt + SETTLE_MS - now() }
+            if (settled > 0) pause(settled, chain)
+        }
         var r = first ?: chain.proceed(request)
         if (r.code !in busy) return held(r, h)
         val most = synchronized(hosts) { if (h.single || h.vain == 0) REFUSED_MS else if (h.vain < 3) CLOSING_MS else 0L }

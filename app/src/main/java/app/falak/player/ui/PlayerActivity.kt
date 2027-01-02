@@ -122,6 +122,8 @@ class PlayerActivity : ComponentActivity() {
         /** Automatic mode: items ExoPlayer couldn't open this session; they go straight to VLC. */
         internal val needsVlc = HashSet<String>()
 
+        private val ASK_AGAIN_MS = longArrayOf(3_000L, 6_000L)
+
         /** (12.6) How often VLC played one that ExoPlayer hadn't opened, whatever the reason it gave. */
         private val vlcPlayed = HashMap<String, Int>()
         /** Sound for this long with a picture never drawn = no picture (8.52: was 6 s). */
@@ -493,6 +495,16 @@ class PlayerActivity : ComponentActivity() {
      * provider used to leave a channel with VLC until the app was closed: only what VLC really plays is kept ([needsVlc]).
      */
     internal var vlcTry: String? = null
+
+    /** (12.6) A live channel refused: asked for again in the background, this many times so far (see [Refusal]). */
+    internal var askedAgain = 0
+    internal val askAgain = Runnable {
+        if (!onScreen || castingTo != null || sleptByTimer || dual != null) return@Runnable
+        if (player?.playbackState != Player.STATE_IDLE || player?.playerError == null) return@Runnable
+        FreezeWatch.note("refused before: asked for again")
+        retried = false
+        playCurrent(showInfo = false)
+    }
     internal var vlcTryKept = false
 
     /** Live TV: record this channel (or stop recording it). */
@@ -1524,7 +1536,7 @@ class PlayerActivity : ComponentActivity() {
 
         /** Nothing is left to try for [ch]. */
         private fun cantPlay(ch: Channel, error: PlaybackException) {
-            serviceFailed(ch)
+            if (askedAgain == 0) serviceFailed(ch)
             // (12.6) VLC didn't play it either: picked again, it starts as any other channel.
             vlcTry = null
             // Nothing more is tried: the message says so, without the dots going on behind it.
@@ -1534,11 +1546,16 @@ class PlayerActivity : ComponentActivity() {
             if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && online()) repo.noteLiveFailed(ch)
             val what = if (ch.kind == Kind.LIVE) "channel" else "video"
             val refused = Refusal.code(error)
+            FreezeWatch.note("can't play: " + (refused?.let { "refused ($it)" } ?: error.errorCodeName))
             val hint = if (engine != Engine.VLC) "\nTry Player → VLC" else ""
             showMessage(
                 if (refused != null) "Can't play this $what right now\n" + Refusal.words(refused)
                 else "Can't play this $what right now\n${error.errorCodeName}$hint",
             )
+            // (12.6) Said at once, and asked for again meanwhile: some providers count a closed connection for ten seconds.
+            if (refused != null && ch.kind == Kind.LIVE && Refusal.mayPass(refused) && askedAgain < ASK_AGAIN_MS.size) {
+                handler.postDelayed(askAgain, ASK_AGAIN_MS[askedAgain++])
+            }
             explainRefusal()
         }
 
@@ -1568,6 +1585,7 @@ class PlayerActivity : ComponentActivity() {
                 } else if (!wasReady) {
                     FreezeWatch.note("started")
                 }
+                askedAgain = 0
                 wasReady = true
                 failedUrl = null
                 // Carried on after the sleep timer stopped it (the play button).

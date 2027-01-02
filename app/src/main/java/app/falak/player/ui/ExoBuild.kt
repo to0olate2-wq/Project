@@ -300,7 +300,7 @@ internal object ExoBuild {
      * The stream as the full player opens it: HLS with its captions and subtitles read as they come, anything else
      * through the extractors that find captions and teletext ([sniffer]).
      */
-    fun source(data: DataSource.Factory, url: String, title: String, sniffer: CaptionSniffer): Pair<MediaItem, MediaSource> {
+    fun source(data: DataSource.Factory, url: String, title: String, sniffer: CaptionSniffer, played: () -> Boolean = { true }): Pair<MediaItem, MediaSource> {
         val itemBuilder = MediaItem.Builder()
             .setUri(url)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
@@ -309,6 +309,7 @@ internal object ExoBuild {
             url.contains(".mpd", ignoreCase = true) -> itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD)
         }
         val item = itemBuilder.build()
+        val policy = Refusal.Policy(played)
         val source = if (url.contains("m3u8", ignoreCase = true)) {
             // Expose closed captions (CEA-608) carried inside HLS video even when the playlist doesn't declare them.
             @Suppress("DEPRECATION")
@@ -318,9 +319,10 @@ internal object ExoBuild {
                 // does: this factory is made by hand and otherwise leaves them in a form Media3 1.5
                 // no longer shows.
                 .experimentalParseSubtitlesDuringExtraction(true)
+                .setLoadErrorHandlingPolicy(policy)
                 .createMediaSource(item)
         } else {
-            DefaultMediaSourceFactory(data, SniffingExtractorsFactory(sniffer)).createMediaSource(item)
+            DefaultMediaSourceFactory(data, SniffingExtractorsFactory(sniffer)).setLoadErrorHandlingPolicy(policy).createMediaSource(item)
         }
         return item to source
     }
