@@ -1772,6 +1772,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     until switched on**; what is that old already is said and asked first). `Recording.keep` = never by itself. `RecordCenter.dropOld` runs as the app starts
     and as the Recordings page opens, never while something plays; not ones on a drive that is out. Both settings are this device's.
 
+- **12.6 (the owner: "it isn't as fast as before, and it hangs again and again… review the scenarios too"):** the lists' own work is the
+  same from 11.4 to 12.5 (`[device] [load]` = `load.py`: several versions on one machine, processor seconds, not frames). What was wrong:
+  - **The screen waited for the video decoder.** ExoPlayer stops on its own thread, but taking its surface away or releasing it blocks
+    the main thread until that thread answers, and a TV box's decoder needs 0.3 to 0.7 s to close: at every Back from a channel, and as small
+    pictures went. An emulator's closes at once, so nothing ever showed there: **`[device] [slowbox]` = `slowbox.py` + `BenchSlowDecoder` gives
+    it a box's decoder and lists every wait of the main thread (`FalakSpell`). Run it after any change to players or pictures.**
+    `ui/LetGo.kt`: a picture that goes: the surface first, then "stop", released 2.5 s later. The closing player only says
+    "stop" (`letGo`, `offerMini`), its surface goes in onStop. **Never `release()` or take a surface away while a decoder is closing on a
+    path the person waits for.** `FreshDecoder` waits for another one still closing, on the player's thread.
+  - **A channel that wouldn't play** (a report: "froze for 9 s"): every live channel's name was cleaned on the main thread to find
+    another copy, for each copy tried. `data/OtherCopies.kt`, off the main thread, once. The window to pick a guide by hand too.
+  - **11.0's fix never ran on the owner's box**: its decoder is Realtek's, not HiSilicon's (`PlayableVideo.freshDecoder`).
+  - **What is loaded before a picture starts** is said by hand (`ExoBuild.startMs` 1.5 s, `againMs` 3.5 s): Media3 1.11 (8.99) had gone from
+    2.5 / 5 to 1 / 2 by itself. `[device] [stalls]` = `stalls.py`, a line that hiccups. **After a new Media3, compare its defaults.**
+    `FreezeRule`: a wait while more keeps coming isn't a freeze. Steps say "nothing left to play" / "goes on after N s".
+  - `crash.sh` had proven nothing since 11.7 (it reused the open task): it starts the app afresh now.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
