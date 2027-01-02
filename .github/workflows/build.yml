@@ -602,10 +602,10 @@ jobs:
           cp server.log /tmp/dev/ 2>/dev/null || true
           cd /tmp/dev
           git init -q
-          git checkout -q -b "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
+          git checkout -q -b "device-${{ matrix.form }}-${{ github.ref_name }}"
           git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Device check ${{ matrix.form }}, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "device-${{ matrix.form }}-${{ github.ref_name }}"
 
       - name: Keep what it saw
         if: always()

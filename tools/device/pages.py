@@ -254,8 +254,7 @@ def remote():
     back(2, 2)
     go("SETTINGS:FAMILY:", 3); remote_to("group", "DPAD_DOWN"); say("        remote on: " + focused()[:80]); shot("tv-family")
     go("RECORDINGS", 3); shot("tv-recordings"); go("FAVORITES", 3); shot("tv-favorites"); go("RECENT", 3); shot("tv-recent")
-    look("cinema")
-    go("LIVE", 5); shot("tv-cinema-live")
+    go("LIVE", 5); shot("tv-again-live")
     if remote_to("Find a group", "DPAD_DOWN", 4) or remote_to("Find a group", "DPAD_RIGHT", 4):
         key("DPAD_CENTER", wait=3); check("cinema: Find a group, no keyboard over it", "Choose a group", "Edit groups"); say("        remote on: " + focused()[:80])
         remote_to("Edit groups", "DPAD_DOWN", 30); key("DPAD_CENTER", wait=3); check("Edit groups", "hidden / Hide")
@@ -265,7 +264,7 @@ def remote():
 
 
 def everything():
-    first = "classic" if TV else "cinema"
+    first = "glass"
     seed(first)
     check("the lists open", "Watch / Play / Up next / Continue / Favorite / Top 10")
     for where, want in (
@@ -292,10 +291,9 @@ def everything():
         check("Settings page %s" % page, want)
     guide(first)
     if TV:
-        for other in ("cinema", "grid"):
+        for other in ():
             look(other)
             guide(other)
-        look("classic")
     player()
     # (screens() has a run of its own: after player() the last channels' row stands where it presses.)
     remote() if TV else hand()
