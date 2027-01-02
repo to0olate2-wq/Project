@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.TvGlassScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-02T10:51:02" hostname="runnervmdxvd2" time="26.958">
+  <properties/>
+  <testcase name="tvGlass" classname="app.falak.player.screens.TvGlassScreens" time="26.958"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

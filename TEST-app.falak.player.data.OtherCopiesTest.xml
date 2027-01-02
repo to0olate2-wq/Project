@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.OtherCopiesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-02T10:11:07" hostname="runnervmdxvd2" time="5.288">
+  <properties/>
+  <testcase name="stopsWhenTheChannelWasChanged" classname="app.falak.player.data.OtherCopiesTest" time="0.086"/>
+  <testcase name="aNamePassedOverCouldNotBeIt" classname="app.falak.player.data.OtherCopiesTest" time="0.821"/>
+  <testcase name="findsWhatItFoundBefore" classname="app.falak.player.data.OtherCopiesTest" time="4.38"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
