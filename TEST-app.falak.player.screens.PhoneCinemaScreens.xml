@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneCinemaScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-02T08:30:24" hostname="runnervmdxvd2" time="12.206">
+  <properties/>
+  <testcase name="phoneCinema" classname="app.falak.player.screens.PhoneCinemaScreens" time="12.206"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

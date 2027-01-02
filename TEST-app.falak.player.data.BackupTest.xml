@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.BackupTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T08:23:37" hostname="runnervmdxvd2" time="0.257">
+  <properties/>
+  <testcase name="whatChangedHereSinceStays" classname="app.falak.player.data.BackupTest" time="0.115"/>
+  <testcase name="keyMakingMatchesTheJdk" classname="app.falak.player.data.BackupTest" time="0.07"/>
+  <testcase name="everythingComesBackOnANewPhone" classname="app.falak.player.data.BackupTest" time="0.01"/>
+  <testcase name="aPasswordLocksTheFile" classname="app.falak.player.data.BackupTest" time="0.037"/>
+  <testcase name="notABackup" classname="app.falak.player.data.BackupTest" time="0.008"/>
+  <testcase name="filePlaylistsAndThePin" classname="app.falak.player.data.BackupTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
