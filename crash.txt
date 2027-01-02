@@ -1,0 +1,66 @@
+[10:25:54] crash check (phone, Android 14)
+[10:26:02] app running as pid 8982; sending it SIGABRT
+[10:26:08] after the signal: 9134 (was 8982)
+[10:26:08] crash part of the system log: 50 lines, 48 from the crash dump
+[10:26:18] crash report on the next start (91 lines):
+--------- beginning of main
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Slow to open a playlist: 1 s from its saved copy
+playlist ready: saved copy read in 57 ms, lists made in 1942 ms, 2217 items, heap 7 of 576 MB
+Making the lists: names kept read 45 ms, unique ids 7 ms, tidy names 9 ms, tidy merge 19 ms, tidy 29 ms, groups 0 ms, copies 0 ms, lists 1 ms, top 10 0 ms, back on the main thread 1859 ms
+Playlist: XTREAM · 1014 channels, 1080 films, 120 series · groups 22/12/6
+Tidy names true, merge true, own order false, own names 0
+Device: 2 cores, x86_64, 64-bit app
+
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Crashed outside the app's own code, in Android or the video engine (native crash)
+When: 2 Jan 10:26:03
+Android says: crash
+Memory then: 0 MB (PSS), 0 MB (RSS)
+
+Crash details:
+Signal: SIGABRT (SI_USER)
+
+Crashed thread: pp.falak.player (8982, the main thread)
+  #00 libc.so  kill+7
+  #01 boot-framework.oat  art_jni_trampoline+142
+  #02 libart.so  nterp_helper+165
+  #03 base.vdex  app.falak.player.BenchSeedActivity.onCreate+44
+  #04 boot-framework.oat  android.app.Activity.performCreate+958
+  #05 boot-framework.oat  android.app.Instrumentation.callActivityOnCreate+76
+  #06 boot-framework.oat  android.app.ActivityThread.performLaunchActivity+2744
+  #07 boot-framework.oat  android.app.ActivityThread.handleLaunchActivity+603
+  #08 boot-framework.oat  android.app.servertransaction.LaunchActivityItem.execute+585
+  #09 boot-framework.oat  android.app.servertransaction.TransactionExecutor.executeCallbacks+553
+  #10 boot-framework.oat  android.app.servertransaction.TransactionExecutor.execute+635
+  #11 boot-framework.oat  android.app.ActivityThread$H.handleMessage+1465
+  #12 boot-framework.oat  android.os.Handler.dispatchMessage+178
+  #13 boot-framework.oat  android.os.Looper.loopOnce+1022
+  #14 boot-framework.oat  android.os.Looper.loop+481
+  #15 boot-framework.oat  android.app.ActivityThread.main+1628
+  #16 libart.so  art_quick_invoke_static_stub+806
+  #17 libart.so  art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255
+  #18 libart.so  _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+1476
+  #19 libart.so  art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39
+  #20 boot.oat  art_jni_trampoline+128
+  #21 boot-framework.oat  com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137
+  #22 boot-framework.oat  com.android.internal.os.ZygoteInit.main+2872
+  #23 libart.so  art_quick_invoke_static_stub+806
+  #24 libart.so  art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255
+  #25 libart.so  art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, __va_list_tag*)+399
+  #26 libart.so  art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+668
+  #27 libandroid_runtime.so  _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136
+  #28 libandroid_runtime.so  android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+896
+  #29 app_process64  main+1622
+
+Last warnings and errors:
+  01-02 10:25:58.129 W FalakStall: com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+  01-02 10:25:58.129 W FalakStall: com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+  01-02 10:25:59.029 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+  01-02 10:25:59.029 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+  01-02 10:25:59.044 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.dm': No such file or directory
+  01-02 10:25:59.044 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.dm': No such file or directory
+  01-02 10:25:59.132 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+[10:26:18] RESULT: the report says where it crashed
