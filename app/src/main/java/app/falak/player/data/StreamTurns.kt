@@ -72,12 +72,19 @@ object StreamTurns : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val name = request.url.host
-        // (The player reading this device's own buffer.)
-        if (name == "127.0.0.1" || name == "localhost") return chain.proceed(request)
+        fun local(host: String) = host == "127.0.0.1" || host == "localhost"
+        var first: Response? = null
+        var name = request.url.host
+        if (local(name)) {
+            // This device's own buffer; or a MAC portal's link, answered here with where the stream is (PortalLinks).
+            val got = chain.proceed(request)
+            name = got.request.url.host
+            if (local(name)) return got
+            first = got
+        }
         val h = synchronized(hosts) { of(name) }
-        if (synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain)
-        var r = chain.proceed(request)
+        if (first == null && synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain)
+        var r = first ?: chain.proceed(request)
         if (r.code !in busy || !untilClosed(h, chain)) return held(r, h)
         for (ms in tries) {
             val since = synchronized(hosts) { now() - h.closedAt }
