@@ -1,0 +1,62 @@
+Success
+OK      001 the lists open
+OK      002 LIVE opens
+OK      003 MOVIES opens
+OK      004 SERIES opens
+OK      005 SPORTS opens
+OK      006 Back from SPORTS stays in the app
+OK      007 RECORDINGS opens
+OK      008 Back from RECORDINGS stays in the app
+OK      009 DOWNLOADS opens
+OK      010 Back from DOWNLOADS stays in the app
+OK      011 NOTICES opens
+OK      012 Back from NOTICES stays in the app
+OK      013 SETTINGS opens
+OK      014 Back from SETTINGS stays in the app
+OK      015 Settings page APPEARANCE
+OK      016 Settings page PLAYBACK
+OK      017 Settings page SOUND
+OK      018 Settings page PLAYLISTS
+OK      019 Settings page RECORDINGS
+OK      020 Settings page FAMILY
+OK      021 Settings page DEVICES
+OK      022 Settings page ABOUT
+OK      023 Settings page MY_PLAYLISTS
+OK      024 Settings page ADDONS
+OK      025 Settings page SUBTITLE_STYLE
+OK      026 Settings page REMINDERS
+OK      027 Settings page CONNECTION
+OK      028 Settings page PLAYER_BUTTONS
+OK      029 glass: the guide opens on every channel
+OK      030 glass: a channel plays small, the groups still there
+OK      031 glass: the groups open over it
+        picking FR | Sport
+OK      032 glass: the group picked shows
+OK      033 glass: another group can be chosen again
+OK      034 a channel plays
+OK      035 player: Subtitles opens its panel
+OK      036 player: Channels opens the list
+OK      038 player: Record asks for how long
+        in front after Back: app.falak.player/.ui.MainActivity
+OK      042 search finds a film
+OK      043 a film's page
+OK      046 a film plays
+        (nothing called 'Episodes' to press)
+FAILED  050 a series' page  [missing: ['Season 1 / Episode 1']; unwanted: []; on screen: Me | Search | TV guide | What's new | All groups | For you | All series | Drama series | Comedy series | New series | See all  → | Breaking Bad | The Office | Friends | Top 10 series on your playlist | 1 | Friends | 2 | The Office | 3 | Breaking Bad | Popular series now | Breaking Bad | Ozark | Sherlock | Home | Live | Films | Series | More]
+FAILED  051 an episode plays  [in front: app.falak.player/.ui.MainActivity]
+OK      053 every channel listed
+OK      054 a long press on a channel opens its window
+        (nothing called '▾' to press)
+        (nothing called 'Find a group' to press)
+FAILED  055 Live TV's groups open  [missing: ['Choose a group / Every group / Favorites']; unwanted: []; on screen: Full screen | TV guide | Search | Sound off | Full screen | Programme 11 | 2  Entertainment 1  ·  8m left | Next 9:00 AM  Programme 12 | In your lists | All groups | All channels | UK · Entertainment | Replay | UK | ENTERTA. 1 | 2 | Entertainment 1 | Programme 11 | Favorite | ENTERTA. 2 | 3 | Entertainment 2 | Programme 11 | ENTERTA. 3 | 4 | Entertainment 3 | Programme 11 | ENTERTA. 4 | 5 | Entert]
+OK      056 the channel starred is in Favorites
+OK      058 Sports has the match only a channel's name says
+OK      059 sports: picked, it can be watched
+OK      060 sports: the channel named after it plays
+OK      062 the recording made is listed
+OK      063 recordings: all picked
+OK      064 recordings: asked before deleting
+OK      065 recordings: deleted, the page out of picking
+
+form phone: 3 checks failed: a series' page; an episode plays; Live TV's groups open
+crashes: 0, not responding: 0
