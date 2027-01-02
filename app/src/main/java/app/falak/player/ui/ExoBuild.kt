@@ -125,6 +125,9 @@ internal object ExoBuild {
     @Volatile var startMs = 2_500
     @Volatile var againMs = 5_000
 
+    /** The device check's build: decoders as slow as a TV box's stand in for the emulator's (BenchSlowDecoder). */
+    @Volatile var decoders: ((androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory) -> androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory)? = null
+
     /** The player and its buffer control (see [Load]). */
     class Built(val player: ExoPlayer, val load: Load)
 
@@ -161,6 +164,9 @@ internal object ExoBuild {
                     out[i] = SubtitleTiming.Delayed(out[i], chain.subtitles)
                 }
             }
+
+            override fun getCodecAdapterFactory(): androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory =
+                super.getCodecAdapterFactory().let { own -> decoders?.invoke(own) ?: own }
 
             // (11.0) HiSilicon and Realtek boxes: a new decoder whenever the picture's size changes (FreshDecoder). Elsewhere as it was.
             override fun buildVideoRenderers(

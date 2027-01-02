@@ -14,6 +14,9 @@ import android.os.SystemClock
 object BenchHot {
     private const val EVERY_MS = 20L
     private const val BUSY_MS = 100L
+
+    /** Each time it didn't answer for this long is said on its own (FalakSpell). */
+    private const val SPELL_MS = 200L
     @Volatile private var lastPong = SystemClock.uptimeMillis()
     private val counts = HashMap<String, Int>()
     @Volatile private var samples = 0
@@ -25,6 +28,7 @@ object BenchHot {
         val pong = Runnable { lastPong = SystemClock.uptimeMillis() }
         Thread({
             var asked = 0L
+            val spell = HashMap<String, Int>() // (12.6) this time the main thread didn't answer
             while (true) {
                 try {
                     Thread.sleep(EVERY_MS)
@@ -33,6 +37,10 @@ object BenchHot {
                 }
                 val now = SystemClock.uptimeMillis()
                 if (lastPong >= asked) {
+                    if (lastPong - asked >= SPELL_MS && spell.isNotEmpty()) {
+                        android.util.Log.i("FalakSpell", "${lastPong - asked} ms: ${spell.maxByOrNull { it.value }?.key}")
+                    }
+                    spell.clear()
                     asked = now
                     main.post(pong)
                     continue
@@ -42,6 +50,7 @@ object BenchHot {
                 if (stack.isEmpty()) continue
                 val mine = stack.firstOrNull { it.className.startsWith("app.falak.player") }
                 val key = "${short(stack[0])}  <-  ${mine?.let { short(it) } ?: "(not the app's code)"}"
+                spell[key] = (spell[key] ?: 0) + 1
                 synchronized(counts) {
                     counts[key] = (counts[key] ?: 0) + 1
                     samples++

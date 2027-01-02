@@ -28,6 +28,8 @@ class BenchSeedActivity : Activity() {
             app.falak.player.ui.ExoBuild.startMs = intent.getIntExtra("startms", 2_500)
             app.falak.player.ui.ExoBuild.againMs = intent.getIntExtra("againms", 5_000)
         }
+        // (12.6) `--ez slowdecoder true`: a box's decoders (tools/device/slowbox.py).
+        if (intent.getBooleanExtra("slowdecoder", false)) BenchSlowDecoder.start()
         val repo = (application as FalakApp).repo
         val server = intent.getStringExtra("server").orEmpty()
         val user = intent.getStringExtra("user").orEmpty()
