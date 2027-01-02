@@ -1792,6 +1792,21 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     a proven cure. The owner sees it on his TV only, with pause-live off; whether "Larger buffer" (4 s / 8 s) helps him is not known yet.
     `FreezeRule`: a wait while more keeps coming isn't a freeze. Steps say "nothing left to play" / "goes on after N s".
   - TV, Recordings: a recording that ends took its card, and the remote, with it: the remote goes on to the saved ones (`HeldCard`).
+  - **Stage 1 of the audit** (the owner, Jan 2 2027: "ابدأ الإصلاح"; the plan is one look, Glass, in 5 stages; the old looks go only after he has
+    tried Glass everywhere; "ما تكمل على ١٢٫٦": it goes out as 12.6 too):
+    - **A provider with one connection** (`data/StreamTurns.kt`, on `Repository.streams`: every live stream, film and download asks through it):
+      the next channel was asked for before ours had closed and was refused; from there it lost pause and rewind for the session, or
+      went on to VLC. Refused just after one of ours closed: asked again within moments, and it learns how long this provider needs.
+      `[device] [one]`. New code that opens a stream uses `repo.streams`, never `repo.http`.
+    - **VLC is for streams ExoPlayer can't read** (`ui/Refusal.kt`): a 401/403/404… isn't tried with VLC (it is refused too), and a channel is
+      kept with VLC (`needsVlc`) only once VLC has really played it. A buffer that the provider refused isn't remembered (`playDirectly`).
+    - **VLC let go quietly** also when ExoPlayer takes over, or another channel while its stream stands still (`VlcPlayer.stuck`).
+    - Home's picture: the new one over the old (`ArtChange`), no cross-fade of two see-through layers, no off-screen layer on a TV; in Glass the
+      featured title no longer changes by itself. `[device] [load]`.
+    - Glass: Live TV could open on a logo and stay so (`rememberStagePicture` read the playlist too early); the provider's headings aren't tabs;
+      why a channel doesn't play is said beside its name; the page's words go while the groups are open.
+    - A group's name shown as a word about a title goes through `GroupFolders.plain`.
+    - Left as the owner chose in 9.3: a channel opened from its playing small picture has no pause and rewind (it would open a second time).
   - `crash.sh` had proven nothing since 11.7 (it reused the open task): it starts the app afresh now.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
