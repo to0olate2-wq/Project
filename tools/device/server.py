@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 MEDIA = sys.argv[1] if len(sys.argv) > 1 else "media"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8080
 HOST = "http://10.0.2.2:%d" % PORT  # the emulator's name for this machine
-PICS = 60
+PICS = 40
 STREAMS = {}  # the live channels being sent now, by connection
 
 LIVE_GROUPS = ["##### UK #####", "UK | Entertainment", "UK | Sports", "UK | News", "UK | Kids", "UK | Movies",
@@ -41,6 +41,11 @@ TITLES = ["The Matrix", "Heat", "Inception", "Interstellar", "The Dark Knight", 
 SHOWS = ["Breaking Bad", "The Office", "Friends", "Dark", "Narcos", "The Crown", "Chernobyl", "Sherlock",
          "Bluey", "Succession", "Severance", "The Bear", "Fargo", "Mindhunter", "Ozark", "Lupin"]
 
+NICE = ["Arena Live 4K", "Atlas News HD", "Business One", "Classica", "Deep Blue 4K", "Golf Plus", "Harbor News HD", "History Now", "Jazz Lounge", "Junior TV", "Kids Club", "Meridian 24", "Motor Racing HD", "Music Hits", "Pulse Sports 1 HD", "Pulse Sports 2 HD", "Science World", "Toon Time", "Wild Earth HD", "World Report HD"]
+FILMS_NICE = ["The Long Harbour", "Northern Lights", "Paper Kites", "Glass Orchard", "Midnight Ferry", "Copper Valley", "Salt Road", "The Quiet Year"]
+SHOWS_NICE = ["Harbour Lights", "The Far Station", "Winter Garden", "Low Tide"]
+SHOWS_ON = ["Morning Report", "The Long Way Home", "Mountain Rescue", "World Today", "Ocean Life", "City Stories", "The Big Match", "Studio Session", "Nature Hour", "Late Review", "Inside Story", "Weekend Live"]
+
 now = int(time.time())
 
 
@@ -53,6 +58,8 @@ def live_streams():
             name = g if g.startswith("#") else "%s %d" % (g.split("|")[-1].split(":")[-1].strip(), k + 1)
             if "Sports" in g or "Sport" in g:
                 name = ["beIN Sports %d HD", "Sky Sports %d", "SSC %d", "Eurosport %d 4K"][k % 4] % (k // 4 + 1)
+            if not g.startswith("#"):
+                name = NICE[sid % 20]
             out.append({"num": sid, "name": name, "stream_type": "live", "stream_id": sid,
                         "stream_icon": "%s/img/logo/%d.png" % (HOST, sid % PICS), "epg_channel_id": "ch%d" % sid,
                         "added": str(now - sid * 600), "category_id": str(gi + 1), "tv_archive": 1 if sid % 7 == 0 else 0,
@@ -78,6 +85,7 @@ def films():
             tag = ["", " 4K", " (MULTI-SUB)", "", " HDR"][k % 5] if g != "4K UHD" else " 4K"
             name = ("EN - " if k % 3 == 0 else "") + "%s (%d)%s" % (t, year, tag)
             ext = "mkv" if k % 6 == 5 else "mp4"
+            name = "%s (%d)" % (FILMS_NICE[sid % 8], year)
             out.append({"num": sid, "name": name, "stream_type": "movie", "stream_id": sid,
                         "stream_icon": "%s/img/poster/%d.png" % (HOST, sid % PICS), "rating": str(5 + (sid % 45) / 10),
                         "added": str(now - sid * 3600), "category_id": str(gi + 1), "container_extension": ext})
@@ -91,7 +99,8 @@ def series_list():
     for gi, g in enumerate(SERIES_GROUPS):
         for k in range(20):
             name = "%s%s" % (SHOWS[(gi * 5 + k) % len(SHOWS)], "" if k < len(SHOWS) else " %d" % k)
-            out.append({"num": sid, "name": name, "series_id": sid, "cover": "%s/img/poster/%d.png" % (HOST, (sid * 3) % PICS),
+            name = SHOWS_NICE[sid % 4]
+            out.append({"num": sid, "name": name, "series_id": sid, "cover": "%s/img/show/%d.png" % (HOST, sid % PICS),
                         "plot": "A made-up series for the device check.", "rating": str(6 + (sid % 35) / 10),
                         "last_modified": str(now - sid * 7200), "category_id": str(gi + 1)})
             sid += 1
@@ -194,13 +203,13 @@ def xmltv():
                 title = "%s v %s" % (teams[(sid + i) % 8], teams[(sid + i + 3) % 8])
                 cat = "Sports"
             elif i % 5 == 2:
-                title = TITLES[(sid + i) % len(TITLES)]
+                title = FILMS_NICE[(sid + i) % 8]
                 cat = "Movie"
             else:
-                title = "Programme %d" % (i + 1) if not ARABIC else arabic(sid + i)
+                title = SHOWS_ON[(sid * 5 + i) % 12] if not ARABIC else arabic(sid + i)
                 cat = "Entertainment"
             stop = t + timedelta(minutes=30 if i % 4 else 60)
-            out.append('<programme start="%s" stop="%s" channel="ch%d"><title>%s</title><desc>What is on: a made-up programme for the device check.</desc><category>%s</category></programme>'
+            out.append('<programme start="%s" stop="%s" channel="ch%d"><title>%s</title><desc>Two crews, one coast and a storm that will not wait: the story of a long night told by the people who were there, with new pictures from the harbour.</desc><category>%s</category></programme>'
                        % (t.strftime("%Y%m%d%H%M%S +0000"), stop.strftime("%Y%m%d%H%M%S +0000"), sid, esc(title), cat))
             t = stop
             i += 1
@@ -340,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/addon-sub/(\w+)-\d\.srt$", path)
         if m:
             return self.send_bytes(addon_sub(m.group(1)), "application/x-subrip")
-        m = re.match(r"^/img/(logo|poster|back)/(\d+)\.png$", path)
+        m = re.match(r"^/img/(logo|poster|back|show)/(\d+)\.png$", path)
         if m:
             return self.send_file(os.path.join(MEDIA, "img", m.group(1), m.group(2) + ".png"), "image/png")
         m = re.match(r"^/hls/(\d+)/(uhd|hd)\.m3u8$", path)
@@ -355,10 +364,10 @@ class Handler(BaseHTTPRequestHandler):
             # (12.6) REFUSE=1: two channels the provider won't give (the app then looks for the same one elsewhere).
             if kind == "live" and os.environ.get("REFUSE") and sid in (57, 58):
                 return self.send_error(401)
-            if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
+            if kind == "live" and sid < 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live" and os.environ.get("PACE"):
-                return self.send_live(sid, os.path.join(MEDIA, "live-small.ts" if sid % 2 else "live.ts"))
+                return self.send_live(sid, os.path.join(MEDIA, "nice-%d.ts" % (sid % 20)))
             if kind == "live":
                 return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"

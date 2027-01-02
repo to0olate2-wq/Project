@@ -255,7 +255,7 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
     }
     // (12.1) Glass is for phones and TVs (a tablet has its own pages, Tablet.kt: Cinema's there). On a TV it is always
     // dark: its lists are glass over the channel playing.
-    val glass = glass && (tv || androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp < 600)
+    // (Proposal) tablets too.
     val dark = dark || glass && tv
     // (Remembered: a new palette each time would redraw every page.)
     // (8.75) Each look its own ground: Classic cool slate, Cinema warm.

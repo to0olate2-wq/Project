@@ -547,6 +547,7 @@ fun MarqueeBrowse(
     // (12.1) Glass: what you were watching, then what's new, then the Top 10 (the owner's order); a phone's groups are the
     // tabs over the page (LibraryScreen), a TV's its first line.
     val glass = isGlass()
+    val tablet = isTablet()
     val continueRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (continueOfKind.isNotEmpty()) {
             item(key = "continue") {
@@ -619,7 +620,7 @@ fun MarqueeBrowse(
             }
         }
     }
-    MarqueePage(vm, section, featured, onPlay, hero = tv || !glass) {
+    MarqueePage(vm, section, featured, onPlay, hero = tv || !glass || isTablet()) {
         if (glass && tv) item(key = "groups") {
             val tabs = remember(groups, locked, films) {
                 glassTabs(listOf(GlassTab(FOR_YOU, "For you"), GlassTab(ALL_FILTER, if (films) "All films" else "All series")), groups.keys, emptyList(), locked, null, { it }, most = 60)
@@ -630,7 +631,7 @@ fun MarqueeBrowse(
                 onOptions = { g -> if (g != ALL_FILTER && g != FOR_YOU) onGroupOptions(g) },
                 modifier = Modifier.pinToTop(), side = 0.dp, comeBack = true,
             )
-        } else if (!glass) item(key = "groups") {
+        } else if (!glass || tablet) item(key = "groups") {
             GroupPicker(
                 all = if (films) "All films" else "All series",
                 // (Each film once, as the list of them all shows them.)

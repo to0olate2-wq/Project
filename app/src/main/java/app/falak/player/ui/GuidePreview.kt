@@ -163,6 +163,8 @@ internal fun PreviewPicture(
     bare: Boolean = false,
     /** (12.1) What stands in the picture's place until its first frame (it was black). */
     cover: (@Composable () -> Unit)? = null,
+    /** (Proposal) The picture fills its place, cut at the edges. */
+    fill: Boolean = false,
 ) {
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
@@ -308,7 +310,7 @@ internal fun PreviewPicture(
                 PlayerView(c).apply {
                     useController = false
                     setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    resizeMode = if (fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     isFocusable = false
                     descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS

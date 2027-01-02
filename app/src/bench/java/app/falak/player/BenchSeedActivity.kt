@@ -30,6 +30,7 @@ class BenchSeedActivity : Activity() {
         }
         // (12.6) `--ez slowdecoder true`: a box's decoders (tools/device/slowbox.py).
         if (intent.getBooleanExtra("slowdecoder", false)) BenchSlowDecoder.start()
+        app.falak.player.ui.glassAsReleased = intent.getBooleanExtra("released", false)
         val repo = (application as FalakApp).repo
         val server = intent.getStringExtra("server").orEmpty()
         val user = intent.getStringExtra("user").orEmpty()
@@ -43,6 +44,7 @@ class BenchSeedActivity : Activity() {
                 // (8.68) `--ez tidy true`: Tidy channel list's clean names on (the owner has it on).
                 // (10.8) `--es addons "link link"`: Stremio-style add-ons, already added.
                 .let { s2 -> intent.getStringExtra("addons")?.let { s2.copy(addons = it.split(' ').filter(String::isNotBlank)) } ?: s2 }
+                .let { s3 -> intent.getStringExtra("theme")?.let { s3.copy(themeMode = it) } ?: s3 }
                 // (12.6) `--ez merge false`: every copy of a channel listed on its own.
                 .let { if (intent.hasExtra("merge")) it.copy(mergeDuplicates = intent.getBooleanExtra("merge", true)) else it }
                 .let { if (intent.hasExtra("tidy")) it.copy(cleanNames = intent.getBooleanExtra("tidy", false)) else it }

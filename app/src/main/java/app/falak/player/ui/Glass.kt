@@ -123,6 +123,9 @@ import java.util.Date
  * Everything else is Cinema's. Not on tablets (they have their own pages, Tablet.kt).
  */
 
+/** (Proposal) The bench build: the page as it is released, to draw it beside the proposal. */
+var glassAsReleased = false
+
 /** How dark the glass is over the picture: "light", "medium" or "dark" (`Settings.glassLevel`). */
 internal fun glassAlpha(level: String): Float = when (level) {
     "light" -> 0.34f
@@ -233,6 +236,8 @@ internal fun glassTabs(
     names += lately.filter { it in groups }
     for (g in groups) {
         if (names.size >= most) break
+        // (Proposal) A provider's line between its groups ("##### UK #####") is no group to open.
+        if (!glassAsReleased && isDividerName(g)) continue
         names += g
     }
     if (selected != null && first.none { it.key == selected } && selected in groups) names += selected
@@ -361,6 +366,9 @@ private const val HALF_HOUR = 30 * 60_000L
 private const val GLASS_ROWS = 4
 private val GLASS_ROW = 50.dp
 
+/** (Proposal) And once the remote goes down the list. */
+private const val GLASS_ROWS_DEEP = 6
+
 /**
  * TV, Live TV: over the channel playing behind the page ([GlassBackdrop], drawn by the page's frame), what's on in large
  * letters, the groups, and four channels with their programmes on see-through glass.
@@ -398,6 +406,8 @@ internal fun GlassLive(
     var focusedId by remember { mutableStateOf<String?>(null) }
     var here by remember { mutableStateOf(false) }
     var onTabs by remember { mutableStateOf(false) }
+    // (Proposal) Going down the list: more channels, fewer words.
+    var deep by remember { mutableStateOf(false) }
     val open by rememberUpdatedState(onOpen)
     val longPress by rememberUpdatedState(onLongPress)
     val groupsKey by rememberUpdatedState(onGroups)
@@ -445,13 +455,16 @@ internal fun GlassLive(
     val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
     val time = rememberTimeFormat()
     Column(Modifier.fillMaxSize().padding(bottom = 20.dp), verticalArrangement = Arrangement.Bottom) {
-        GlassWords(about, epg, now)
-        Spacer(Modifier.height(10.dp))
+        GlassWords(about, epg, now, small = deep)
+        Spacer(Modifier.height(if (deep) 6.dp else 10.dp))
         GlassTabs(
             tabs, selected, onAll = onGroups, onPick = onGroup, onRest = onGroupRest, onOptions = onOptions, side = 0.dp,
             onHere = {
                 onTabs = it
-                if (it) started = true
+                if (it) {
+                    started = true
+                    deep = false
+                }
             },
         ) {
             Text("◀ All groups", fontFamily = Sans, fontSize = 12.sp, color = Muted, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 18.dp))
@@ -482,8 +495,9 @@ internal fun GlassLive(
             }
             // (A short group is a short piece of glass: more of the picture. While a group is read, the last one's height.)
             val high = remember { intArrayOf(GLASS_ROWS) }
-            if (list != null) high[0] = rows.size.coerceIn(1, GLASS_ROWS)
-            BoxWithConstraints(Modifier.fillMaxWidth().height(GLASS_ROW * high[0])) {
+            if (list != null) high[0] = rows.size.coerceIn(1, if (deep) GLASS_ROWS_DEEP else GLASS_ROWS)
+            val tall by androidx.compose.animation.core.animateDpAsState(GLASS_ROW * high[0], tween(200), label = "glassRows")
+            BoxWithConstraints(Modifier.fillMaxWidth().height(tall)) {
                 val gridWidth = maxWidth - CHANNEL_CELL
                 if (rows.isEmpty()) {
                     if (list != null) Text("No channels here", color = Muted, modifier = Modifier.align(Alignment.Center))
@@ -495,6 +509,7 @@ internal fun GlassLive(
                     itemsIndexed(rows, key = { _, c -> c.id }) { i, c ->
                         val onFocus = remember(c.id, seen) {
                             {
+                                if (!glassAsReleased && focusedId != null && focusedId != c.id) deep = true
                                 focusedId = c.id
                                 started = true
                                 seen?.invoke(null, c.id)
@@ -530,9 +545,9 @@ internal fun GlassLive(
 
 /** What's on [ch], in large letters over the picture. The same height whatever there is to say, so nothing under it moves. */
 @Composable
-private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long) {
+private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long, small: Boolean = false) {
     val time = rememberTimeFormat()
-    Column(Modifier.fillMaxWidth(0.72f).height(118.dp.withText()), verticalArrangement = Arrangement.Bottom) {
+    Column(Modifier.fillMaxWidth(0.72f).height((if (small) 86.dp else if (glassAsReleased) 118.dp else 158.dp).withText()), verticalArrangement = Arrangement.Bottom) {
         if (ch == null) return@Column
         val programs = epg[ch.epgKey]
         val current = Epg.current(programs, now)
@@ -545,7 +560,7 @@ private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long)
         Spacer(Modifier.height(4.dp))
         Text(
             current?.shownTitle?.takeIf { it.isNotBlank() } ?: ch.name,
-            fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = if (small) 24.sp else 34.sp, lineHeight = if (small) 29.sp else 40.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -558,8 +573,13 @@ private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long)
         )
         if (current != null && current.stop > current.start) {
             val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-            Box(Modifier.padding(top = 9.dp).width(280.dp).height(3.dp).thinProgress(done, Signal))
+            Box(Modifier.padding(top = if (small) 6.dp else 9.dp).width(280.dp).height(3.dp).thinProgress(done, Signal))
         }
+        // (Proposal) What it is about, as the other looks say it.
+        if (!glassAsReleased && !small && current != null && current.desc.isNotBlank()) Text(
+            current.desc, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 9.dp).fillMaxWidth(0.86f),
+        )
     }
 }
 
@@ -1009,5 +1029,148 @@ internal fun BoxScope.GlassTopHint(shown: Boolean) {
             "▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Muted,
             modifier = Modifier.background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
         )
+    }
+}
+
+// ---------- tablet on its side, Live TV (proposal) ----------
+
+/**
+ * A tablet's Live TV: the channel fills the page, the channels stand over it on glass at the left, what's on at the right foot with what can
+ * be done with it. The groups open beside the channels. A tap on the picture is the full screen; swiped, the next channel.
+ */
+@Composable
+internal fun GlassTabletLive(
+    vm: LibraryViewModel,
+    list: List<Channel>?,
+    tabs: List<GlassTab>,
+    selected: String,
+    favIds: Set<String>,
+    epg: Map<String, List<Program>>,
+    now: Long,
+    state: LazyListState,
+    livePreview: Boolean,
+    pickedId: String?,
+    tapped: Boolean,
+    onPick: (Channel) -> Unit,
+    onGroup: (String) -> Unit,
+    onOpen: (Channel) -> Unit,
+    onLongPress: (Channel) -> Unit,
+    onOptions: (String) -> Unit,
+    onStar: (Channel) -> Unit,
+    groups: @Composable (Modifier) -> Unit,
+) {
+    val rows = list.orEmpty()
+    var held by remember { mutableStateOf<Channel?>(null) }
+    val first = remember(rows) { rows.firstOrNull { !isDividerName(it.name) } }
+    val shown = rows.firstOrNull { it.id == pickedId } ?: held ?: vm.index.byId[pickedId ?: ""]?.takeIf { it.kind == app.falak.player.data.Kind.LIVE } ?: first
+    LaunchedEffect(shown?.id) { if (shown != null) held = shown }
+    val onData = onMobileData(LocalContext.current)
+    val playing by rememberStagePicture(vm, shown, livePreview && (!onData || tapped), 300L) { c ->
+        held = c
+        onPick(c)
+    }
+    var groupsOpen by remember { mutableStateOf(false) }
+    val shared by produceState(TileWords.NONE, rows) {
+        value = withContext(BackgroundPass.dispatcher) { TileWords.of(rows, { it.shownLogo }) { !isActive } }
+    }
+    val step: (Int) -> Unit = { by ->
+        var i = rows.indexOfFirst { it.id == shown?.id } + by
+        while (i in rows.indices && isDividerName(rows[i].name)) i += by
+        rows.getOrNull(i)?.let(onPick)
+    }
+    val go by rememberUpdatedState(step)
+    val swipe = with(LocalDensity.current) { 72.dp.toPx() }
+    val ink = Color(0xFF0F0E0D)
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        val p = playing
+        if (p != null && p.id == shown?.id) {
+            PreviewPicture(
+                p, p.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() }, onOpen = {}, modifier = Modifier.fillMaxSize(),
+                bare = true, cover = { GlassCover(p) }, fill = true,
+            )
+        } else if (shown != null) {
+            GlassCover(shown)
+        }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.42f to Color.Transparent, 1f to ink.copy(alpha = 0.86f))))
+        Box(
+            Modifier.fillMaxSize()
+                .pointerInput(Unit) {
+                    var moved = 0f
+                    detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (moved <= -swipe) go(1) else if (moved >= swipe) go(-1) }) { _, dx -> moved += dx }
+                }
+                .clickable(interactionSource = null, indication = null) { shown?.let(onOpen) }
+                .semantics { contentDescription = "Full screen" },
+        )
+        Row(Modifier.fillMaxSize().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CompositionLocalProvider2 {
+                if (groupsOpen) groups(Modifier.width(250.dp).fillMaxHeight().windowGlass(WindowGlass.PANEL).padding(horizontal = 8.dp, vertical = 12.dp))
+                Column(Modifier.width(400.dp).fillMaxHeight().windowGlass(WindowGlass.PANEL).padding(top = 10.dp)) {
+                    GlassTabs(tabs, selected, onAll = { groupsOpen = !groupsOpen }, onPick = onGroup, onOptions = onOptions, side = 12.dp)
+                    Spacer(Modifier.height(6.dp))
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 14.dp)) {
+                        itemsIndexed(rows, key = { _, c -> c.id }) { i, c ->
+                            GlassRow(i + 1, c, Epg.current(epg[c.epgKey], now), c.id in favIds, now, c.id == shown?.id, shared.of(c), { onLongPress(c) }) {
+                                if (c.id == shown?.id) onOpen(c) else onPick(c)
+                            }
+                        }
+                    }
+                }
+            }
+            if (shown != null) TabletWords(vm, shown, rows, epg, now, shown.id in favIds, few = groupsOpen, { onOpen(shown) }, { onStar(shown) }, Modifier.weight(1f).align(Alignment.Bottom).padding(start = 18.dp, end = 10.dp, bottom = 8.dp))
+        }
+    }
+}
+
+/** The glass here stands over a playing picture. */
+@Composable
+private fun CompositionLocalProvider2(content: @Composable () -> Unit) =
+    androidx.compose.runtime.CompositionLocalProvider(LocalOverPicture provides true, content = content)
+
+@Composable
+private fun TabletWords(
+    vm: LibraryViewModel, ch: Channel, rows: List<Channel>, epg: Map<String, List<Program>>, now: Long, fav: Boolean, few: Boolean,
+    onWatch: () -> Unit, onStar: () -> Unit, modifier: Modifier,
+) {
+    val time = rememberTimeFormat()
+    val programs = epg[ch.epgKey]
+    val current = Epg.current(programs, now)
+    val number = remember(rows, ch.id) { rows.indexOfFirst { it.id == ch.id } + 1 }
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LiveDot(6.dp)
+            Text("  " + (if (number > 0) "$number  ·  " else "") + ch.nameAndQuality, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(
+            current?.shownTitle?.takeIf { it.isNotBlank() } ?: ch.name,
+            fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 42.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            listOfNotNull(current?.let { "${time.format(Date(it.start))} – ${time.format(Date(it.stop))}" }, current?.let { minutesLeft(it, now) }).joinToString("   ·   ").ifBlank { "Nothing in the TV guide" },
+            style = Tabular.copy(fontSize = 14.sp), color = Muted, maxLines = 1, modifier = Modifier.padding(top = 4.dp),
+        )
+        if (current != null && current.stop > current.start) {
+            val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
+            Box(Modifier.padding(top = 10.dp).width(320.dp).height(3.dp).thinProgress(done, Signal))
+        }
+        if (current != null && current.desc.isNotBlank()) Text(
+            current.desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp).widthIn(max = 620.dp),
+        )
+        Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            PaperButton("Full screen", Icons.Filled.PlayArrow, onClick = onWatch)
+            GlassIcon(painterResource(if (fav) R.drawable.ic_pl_star else R.drawable.ic_pl_star_outline), if (fav) "In Favorites" else "Favorite", tint = if (fav) Amber else Paper, onClick = onStar)
+            if (!vm.kidsActive) GlassIcon(painterResource(R.drawable.ic_pl_record), "Record") { vm.recordFor = ch }
+            GlassIcon(painterResource(R.drawable.ic_nav_guide), "TV guide") { vm.openFromMenu(Screen.GUIDE) }
+        }
+        val coming = programs.orEmpty().filter { it.start >= (current?.stop ?: now) }.take(if (few) 2 else 3)
+        if (coming.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            coming.forEach { c ->
+                CompositionLocalProvider2 {
+                    Column(Modifier.weight(1f).windowGlass(RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
+                        Text(time.format(Date(c.start)), style = Tabular.copy(fontSize = 12.sp), color = Muted, maxLines = 1)
+                        Text(c.shownTitle, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
     }
 }

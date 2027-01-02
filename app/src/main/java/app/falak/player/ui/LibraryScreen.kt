@@ -161,11 +161,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // (12.1) The Glass look (Glass.kt): Live TV is one page over the channel playing, Films and Series have the groups as tabs.
     val glass = isGlass()
     val glassLive = glass && section == Section.LIVE && vm.query.isBlank()
-    val glassVod = glass && (section == Section.MOVIES || section == Section.SERIES) && vm.query.isBlank()
+    val glassVod = glass && !isTablet() && (section == Section.MOVIES || section == Section.SERIES) && vm.query.isBlank()
     val stage = remember { GlassStage() }
     // (12.0) A tablet: Live TV's groups beside their channels, a category beside its posters (Tablet.kt), in every look.
     val tablet = isTablet()
-    val tabletLive = tablet && section == Section.LIVE && vm.query.isBlank()
+    val tabletLive = tablet && !glass && section == Section.LIVE && vm.query.isBlank()
     val gridList = gridTv && vm.query.isBlank() && (section == Section.LIVE || section == Section.MOVIES || section == Section.SERIES)
     var gridPanel by remember { mutableStateOf(GridPanel.NONE) }
     LaunchedEffect(section) { gridPanel = GridPanel.NONE }
@@ -716,7 +716,27 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         ) else {
                             val tapped = vm.peekAt[key]
                             LaunchedEffect(tapped) { if (tapped != null) vm.glassOn = tapped }
-                            GlassPhoneLive(
+                            val onSide = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+                            if (tablet && onSide) FalakTheme(dark = true, accent = currentAccentKey(), glass = true) { GlassTabletLive(
+                                vm, visible, tabs, open, favSet, epg, now, rowsAt,
+                                livePreview = state.settings.livePreview,
+                                pickedId = tapped ?: vm.glassOn ?: lastId, tapped = tapped != null,
+                                onPick = { ch ->
+                                    vm.glassOn = ch.id
+                                    vm.peekAt[key] = ch.id
+                                },
+                                onGroup = pick,
+                                onOpen = { ch -> openFrom(if (list.any { it.id == ch.id }) list else index.groupsOf(Kind.LIVE)[ch.group].orEmpty().ifEmpty { listOf(ch) }, ch) },
+                                onLongPress = { ch -> vm.listSheetFor = ch },
+                                onOptions = groupOptions,
+                                onStar = { ch -> vm.onStar(ch) },
+                            ) { m ->
+                                GroupColumn(
+                                    groupMap, liveTree, visibleTotal, favOfKind.size, pickedGroup, locked, selectGroup, groupOptions, { vm.screen = Screen.GROUPS },
+                                    onFind = if (manyGroups) ({ groupFinderOpen = true }) else null,
+                                    modifier = m, listState = vm.listState("groups|" + Section.LIVE.name), own = liveOwn,
+                                )
+                            } } else GlassPhoneLive(
                                 vm, visible, tabs, open, favSet, epg, now, rowsAt,
                                 livePreview = state.settings.livePreview,
                                 pickedId = tapped ?: vm.glassOn ?: lastId, tapped = tapped != null,
@@ -736,7 +756,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
                             )
                         }
-                    } else if (glass && !tvForm && noQuery && (shown == Section.MOVIES || shown == Section.SERIES)) {
+                    } else if (glass && !tvForm && !tablet && noQuery && (shown == Section.MOVIES || shown == Section.SERIES)) {
                         // (12.1) Glass on a phone: "For you" and the categories as tabs, over the page itself.
                         val films = shown == Section.MOVIES
                         val open = group ?: FOR_YOU
@@ -801,7 +821,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 )
                             }
                         }
-                    } else if (tablet && noQuery && shown == Section.LIVE) {
+                    } else if (tablet && !glass && noQuery && shown == Section.LIVE) {
                         val picked = vm.peekAt[key]
                         val wanted = picked ?: lastId
                         val at = remember(list, wanted) {

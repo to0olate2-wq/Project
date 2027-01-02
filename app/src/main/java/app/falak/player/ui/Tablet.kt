@@ -282,7 +282,7 @@ private fun TabletNow(
 
 /** A round glass button with one of our own icons. */
 @Composable
-private fun GlassIcon(icon: Painter, label: String, tint: androidx.compose.ui.graphics.Color = Paper, onClick: () -> Unit) {
+internal fun GlassIcon(icon: Painter, label: String, tint: androidx.compose.ui.graphics.Color = Paper, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).focusRing(CircleShape).glass(CircleShape).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
