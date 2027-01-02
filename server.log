@@ -1,0 +1,353 @@
+catalog: 1017 live, 1080 films, 120 series
+live 1017, films 1080, series 120, guide 4280107 bytes
+10:13:32 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+10:15:08 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p&action=get_vod_categories HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p&action=get_vod_streams HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p&action=get_series_categories HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p&action=get_series HTTP/1.1" 200 -
+10:15:09 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+10:15:11 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+10:15:11 "GET /img/logo/5.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/2.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/1.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/3.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/6.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/4.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/7.png HTTP/1.1" 200 -
+10:15:11 "GET /img/poster/5.png HTTP/1.1" 200 -
+10:15:12 "GET /xmltv.php?username=u&password=p HTTP/1.1" 200 -
+10:15:12 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+10:15:12 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:15:13 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:15:14 "GET /img/poster/36.png HTTP/1.1" 200 -
+10:15:14 "GET /img/poster/42.png HTTP/1.1" 200 -
+10:15:14 "GET /img/poster/39.png HTTP/1.1" 200 -
+10:15:14 "GET /img/poster/33.png HTTP/1.1" 200 -
+10:15:14 "GET /img/poster/30.png HTTP/1.1" 200 -
+10:15:21 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=700&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=705&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=701&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=704&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=703&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=702&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=709&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=708&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=707&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=706&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=8&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=7&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=9&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=190&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=194&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=193&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=192&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=191&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=198&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=196&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=197&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=195&limit=6 HTTP/1.1" 200 -
+10:15:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=199&limit=6 HTTP/1.1" 200 -
+10:15:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=29&limit=6 HTTP/1.1" 200 -
+10:15:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=27&limit=6 HTTP/1.1" 200 -
+10:15:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=28&limit=6 HTTP/1.1" 200 -
+10:15:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=25&limit=6 HTTP/1.1" 200 -
+10:15:57 "GET /img/logo/7.png HTTP/1.1" 200 -
+10:15:59 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=7&limit=6 HTTP/1.1" 200 -
+10:15:59 "GET /live/u/p/7.ts HTTP/1.1" 200 -
+10:15:59 "GET /live/u/p/7.ts HTTP/1.1" 200 -
+10:16:08 "GET /live/u/p/7.ts HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=1 HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=2 HTTP/1.1" 200 -
+10:16:10 "GET /img/back/1.png HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=3 HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=4 HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=5 HTTP/1.1" 200 -
+10:16:10 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=6 HTTP/1.1" 200 -
+10:16:11 "GET /img/poster/19.png HTTP/1.1" 200 -
+10:16:11 "GET /img/poster/8.png HTTP/1.1" 200 -
+10:16:11 "GET /img/poster/47.png HTTP/1.1" 200 -
+10:16:11 "GET /img/poster/38.png HTTP/1.1" 200 -
+10:16:11 "GET /img/poster/41.png HTTP/1.1" 200 -
+10:16:12 "GET /img/poster/26.png HTTP/1.1" 200 -
+10:16:12 "GET /img/poster/28.png HTTP/1.1" 200 -
+10:16:12 "GET /img/poster/18.png HTTP/1.1" 200 -
+10:16:12 "GET /img/poster/14.png HTTP/1.1" 200 -
+10:16:15 "GET /player_api.php?username=u&password=p&action=get_series_info&series_id=1 HTTP/1.1" 200 -
+10:16:23 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1014&limit=6 HTTP/1.1" 200 -
+10:16:23 "GET /live/u/p/1014.ts HTTP/1.1" 200 -
+10:16:23 "GET /live/u/p/1014.ts HTTP/1.1" 200 -
+10:16:32 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:16:32 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:16:44 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:16:44 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:16:55 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:16:55 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:17:06 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:17:06 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:17:17 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:17:17 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:17:35 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+10:18:31 "GET /img/logo/6.png HTTP/1.1" 200 -
+10:18:31 "GET /img/logo/9.png HTTP/1.1" 200 -
+10:18:31 "GET /img/logo/10.png HTTP/1.1" 200 -
+10:18:31 "GET /img/logo/1.png HTTP/1.1" 200 -
+10:18:31 "GET /img/logo/8.png HTTP/1.1" 200 -
+10:18:43 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1&limit=6 HTTP/1.1" 200 -
+10:18:43 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:18:43 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:18:48 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:19:13 "GET /img/logo/53.png HTTP/1.1" 200 -
+10:19:13 "GET /img/logo/54.png HTTP/1.1" 200 -
+10:19:13 "GET /img/logo/55.png HTTP/1.1" 200 -
+10:19:13 "GET /img/logo/56.png HTTP/1.1" 200 -
+10:19:21 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=533&limit=6 HTTP/1.1" 200 -
+10:19:21 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:19:22 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:19:26 "GET /img/logo/58.png HTTP/1.1" 200 -
+10:19:26 "GET /img/logo/59.png HTTP/1.1" 200 -
+10:19:26 "GET /img/logo/57.png HTTP/1.1" 200 -
+10:19:27 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:19:32 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:19:35 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 32930)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 438, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+10:19:38 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:19:38 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:02 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:03 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:10 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=533&limit=6 HTTP/1.1" 200 -
+10:20:10 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:17 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:20 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:24 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:27 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:30 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:33 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:20:48 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1&limit=6 HTTP/1.1" 200 -
+10:20:48 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:20:48 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:20:51 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:21:27 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:27 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:31 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:32 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:37 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:39 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:43 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:21:43 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:13 "GET /img/logo/53.png HTTP/1.1" 200 -
+10:22:14 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=533&limit=6 HTTP/1.1" 200 -
+10:22:14 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:17 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+10:22:20 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:23 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:27 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:29 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:32 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:35 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:38 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:22:52 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1&limit=6 HTTP/1.1" 200 -
+10:22:52 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:22:52 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:22:57 "GET /live/u/p/1.ts HTTP/1.1" 200 -
+10:23:31 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:23:31 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42218)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 438, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+10:23:36 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:23:41 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:23:44 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:23:47 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:23:47 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:12 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:24:12 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:24:19 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=533&limit=6 HTTP/1.1" 200 -
+10:24:19 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:26 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:29 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:32 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:35 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:38 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:41 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:43 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:44 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:44 "GET /live/u/p/533.ts HTTP/1.1" 200 -
+10:24:45 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+10:24:45 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:24:50 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:24:53 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:24:56 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:25:00 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:25:03 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:25:06 "GET /img/logo/12.png HTTP/1.1" 200 -
+10:25:06 "GET /img/logo/11.png HTTP/1.1" 200 -
+10:25:06 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:25:09 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+10:25:14 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+10:25:14 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:20 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:26 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:31 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:37 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:44 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:53 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:25:59 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:02 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:02 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:06 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:06 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:07 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:15 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:19 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:19 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:19 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:26 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=53&limit=6 HTTP/1.1" 200 -
+10:26:26 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+10:26:26 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+10:26:28 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:30 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+10:26:30 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+10:26:34 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:36 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+10:26:42 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:44 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:47 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:26:47 "GET /movie/u/p/1.mp4 HTTP/1.1" 200 -
+10:26:57 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:00 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:03 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:06 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:07 "GET /player_api.php?username=u&password=p&action=get_series_info&series_id=1 HTTP/1.1" 200 -
+10:27:07 "GET /img/back/2.png HTTP/1.1" 200 -
+10:27:07 "GET /img/back/3.png HTTP/1.1" 200 -
+10:27:09 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:11 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:13 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:15 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:18 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:21 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:23 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:26 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:28 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:30 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:34 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:36 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:36 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:37 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:43 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:45 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:27:48 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+10:27:59 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:06 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:11 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:14 "GET /img/logo/21.png HTTP/1.1" 200 -
+10:28:14 "GET /img/logo/14.png HTTP/1.1" 200 -
+10:28:14 "GET /img/logo/28.png HTTP/1.1" 200 -
+10:28:14 "GET /img/logo/35.png HTTP/1.1" 200 -
+10:28:15 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:15 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:24 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=534&limit=6 HTTP/1.1" 200 -
+10:28:24 "GET /live/u/p/534.ts HTTP/1.1" 200 -
+10:28:24 "GET /live/u/p/534.ts HTTP/1.1" 200 -
+10:28:24 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:28 "GET /img/logo/42.png HTTP/1.1" 200 -
+10:28:28 "GET /img/logo/43.png HTTP/1.1" 200 -
+10:28:28 "GET /img/logo/41.png HTTP/1.1" 200 -
+10:28:28 "GET /img/logo/44.png HTTP/1.1" 200 -
+10:28:28 "GET /img/logo/45.png HTTP/1.1" 200 -
+10:28:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=14&limit=6 HTTP/1.1" 200 -
+10:28:30 "GET /live/u/p/14.ts HTTP/1.1" 200 -
+10:28:30 "GET /live/u/p/14.ts HTTP/1.1" 200 -
+10:28:33 "GET /img/logo/29.png HTTP/1.1" 200 -
+10:28:33 "GET /img/logo/31.png HTTP/1.1" 200 -
+10:28:33 "GET /img/logo/30.png HTTP/1.1" 200 -
+10:28:33 "GET /img/logo/33.png HTTP/1.1" 200 -
+10:28:33 "GET /img/logo/32.png HTTP/1.1" 200 -
+10:28:34 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=54&limit=6 HTTP/1.1" 200 -
+10:28:34 "GET /live/u/p/54.ts HTTP/1.1" 200 -
+10:28:35 "GET /live/u/p/54.ts HTTP/1.1" 200 -
+10:28:35 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:38 "GET /img/logo/17.png HTTP/1.1" 200 -
+10:28:38 "GET /img/logo/18.png HTTP/1.1" 200 -
+10:28:38 "GET /img/logo/19.png HTTP/1.1" 200 -
+10:28:38 "GET /img/logo/20.png HTTP/1.1" 200 -
+10:28:39 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=102&limit=6 HTTP/1.1" 200 -
+10:28:39 "GET /live/u/p/102.ts HTTP/1.1" 200 -
+10:28:39 "GET /live/u/p/102.ts HTTP/1.1" 200 -
+10:28:44 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=150&limit=6 HTTP/1.1" 200 -
+10:28:44 "GET /live/u/p/150.ts HTTP/1.1" 200 -
+10:28:45 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:46 "GET /img/logo/34.png HTTP/1.1" 200 -
+10:28:47 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:47 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=151&limit=6 HTTP/1.1" 200 -
+10:28:47 "GET /live/u/p/151.ts HTTP/1.1" 200 -
+10:28:48 "GET /live/u/p/151.ts HTTP/1.1" 200 -
+10:28:51 "GET /img/logo/36.png HTTP/1.1" 200 -
+10:28:52 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=152&limit=6 HTTP/1.1" 200 -
+10:28:52 "GET /live/u/p/152.ts HTTP/1.1" 200 -
+10:28:53 "GET /live/u/p/152.ts HTTP/1.1" 200 -
+10:28:53 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:28:56 "GET /img/logo/37.png HTTP/1.1" 200 -
+10:28:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=153&limit=6 HTTP/1.1" 200 -
+10:28:58 "GET /live/u/p/153.ts HTTP/1.1" 200 -
+10:28:58 "GET /live/u/p/153.ts HTTP/1.1" 200 -
+10:29:01 "GET /img/logo/38.png HTTP/1.1" 200 -
+10:29:01 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:02 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=154&limit=6 HTTP/1.1" 200 -
+10:29:02 "GET /live/u/p/154.ts HTTP/1.1" 200 -
+10:29:02 "GET /live/u/p/154.ts HTTP/1.1" 200 -
+10:29:06 "GET /img/logo/39.png HTTP/1.1" 200 -
+10:29:08 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:08 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=155&limit=6 HTTP/1.1" 200 -
+10:29:11 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1014&limit=6 HTTP/1.1" 200 -
+10:29:11 "GET /live/u/p/1014.ts HTTP/1.1" 200 -
+10:29:11 "GET /live/u/p/1014.ts HTTP/1.1" 200 -
+10:29:16 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:20 "GET /live/u/p/1014.ts HTTP/1.1" 200 -
+10:29:23 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:25 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:28 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:30 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:29:36 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+10:30:19 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+10:30:19 "GET /live/u/p/6.ts HTTP/1.1" 200 -

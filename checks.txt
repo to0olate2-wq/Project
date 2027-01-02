@@ -1,0 +1,82 @@
+Success
+OK      001 the lists open
+OK      002 LIVE opens
+OK      003 MOVIES opens
+OK      004 SERIES opens
+OK      005 SPORTS opens
+OK      006 Back from SPORTS stays in the app
+OK      007 RECORDINGS opens
+OK      008 Back from RECORDINGS stays in the app
+OK      009 DOWNLOADS opens
+OK      010 Back from DOWNLOADS stays in the app
+OK      011 NOTICES opens
+OK      012 Back from NOTICES stays in the app
+OK      013 SETTINGS opens
+OK      014 Back from SETTINGS stays in the app
+OK      015 Settings page APPEARANCE
+OK      016 Settings page PLAYBACK
+OK      017 Settings page SOUND
+OK      018 Settings page PLAYLISTS
+OK      019 Settings page RECORDINGS
+OK      020 Settings page FAMILY
+OK      021 Settings page DEVICES
+OK      022 Settings page ABOUT
+OK      023 Settings page MY_PLAYLISTS
+OK      024 Settings page ADDONS
+OK      025 Settings page SUBTITLE_STYLE
+OK      026 Settings page REMINDERS
+OK      027 Settings page CONNECTION
+OK      028 Settings page PLAYER_BUTTONS
+OK      029 classic: the guide opens on every channel
+        remote on: ##### UK #####
+OK      031 classic: a channel plays small, the groups still there
+OK      032 classic: Left past the channel's name opens the groups
+        remote on: All channels 721
+        picked: FR | Sport 48
+OK      034 classic: the group picked shows, the channel still plays small
+        remote on: Programme 10
+OK      035 classic: full screen from the guide
+OK      036 classic: back in the guide, the groups there
+        remote on: Programme 10
+OK      037 classic: another group can be chosen again
+OK      039 cinema: the guide opens on every channel
+        remote on: ##### UK #####
+OK      041 cinema: a channel plays small, the groups still there
+OK      042 cinema: Left past the channel's name opens the groups
+        remote on: All channels 721
+        picked: FR | Sport 48
+OK      044 cinema: the group picked shows, the channel still plays small
+        remote on: Programme 10
+OK      045 cinema: full screen from the guide
+OK      046 cinema: back in the guide, the groups there
+        remote on: Programme 10
+OK      047 cinema: another group can be chosen again
+OK      049 grid: the guide opens on every channel
+        remote on: ##### UK #####
+OK      051 grid: a channel plays small, the groups still there
+OK      052 grid: Left past the channel's name opens the groups
+        remote on: All channels 721
+        picked: FR | Sport 48
+OK      054 grid: the group picked shows, the channel still plays small
+        remote on: Programme 10
+OK      055 grid: full screen from the guide
+OK      056 grid: back in the guide, the groups there
+        remote on: Programme 10
+OK      057 grid: another group can be chosen again
+OK      059 a channel plays
+OK      061 player: Left opens the channel list
+OK      063 the player is still open
+        in front after Back: app.falak.player/.ui.MainActivity
+        remote on: Sports 48
+        remote on: 1 beIN Sports 1 HD Programme 10 Programme 11 Arsenal v Real Madrid Mad Max: Fury
+        remote on: Play
+        remote on: Set a PIN Lock adult or chosen groups behind a PIN
+OK      076 Sports has the match only a channel's name says
+OK      078 the recording made is listed
+        remote on: 3 min Programme 10 Entertainment 2 · 10:00 AM
+OK      079 recordings: one picked by OK
+OK      080 recordings: asked before deleting
+OK      082 recordings: deleted, the page out of picking
+
+form tv: 0 checks failed
+crashes: 0, not responding: 0
