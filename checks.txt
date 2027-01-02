@@ -1,0 +1,58 @@
+Success
+OK      001 the lists open
+OK      002 LIVE opens
+OK      003 MOVIES opens
+OK      004 SERIES opens
+OK      005 SPORTS opens
+OK      006 Back from SPORTS stays in the app
+OK      007 RECORDINGS opens
+OK      008 Back from RECORDINGS stays in the app
+OK      009 DOWNLOADS opens
+OK      010 Back from DOWNLOADS stays in the app
+OK      011 NOTICES opens
+OK      012 Back from NOTICES stays in the app
+OK      013 SETTINGS opens
+OK      014 Back from SETTINGS stays in the app
+OK      015 Settings page APPEARANCE
+OK      016 Settings page PLAYBACK
+OK      017 Settings page SOUND
+OK      018 Settings page PLAYLISTS
+OK      019 Settings page RECORDINGS
+OK      020 Settings page FAMILY
+OK      021 Settings page DEVICES
+OK      022 Settings page ABOUT
+OK      023 Settings page MY_PLAYLISTS
+OK      024 Settings page ADDONS
+OK      025 Settings page SUBTITLE_STYLE
+OK      026 Settings page REMINDERS
+OK      027 Settings page CONNECTION
+OK      028 Settings page PLAYER_BUTTONS
+OK      029 glass: the guide opens on every channel
+        remote on: ##### UK #####
+OK      031 glass: a channel plays small, the groups still there
+OK      032 glass: Left past the channel's name opens the groups
+        remote on: All channels 721
+        picked: FR | Sport 48
+OK      034 glass: the group picked shows, the channel still plays small
+        remote on: Programme 11
+OK      035 glass: full screen from the guide
+OK      036 glass: back in the guide, the groups there
+        remote on: Programme 11
+OK      037 glass: another group can be chosen again
+OK      038 a channel plays
+OK      040 player: Left opens the channel list
+OK      042 the player is still open
+        in front after Back: app.falak.player/.ui.MainActivity
+        remote on: 3 Entertainment 3 Programme 11 3:00 PM  Programme 12 3:30 PM  Coco
+        remote on: ⟲  From the start Programme 11 · started 5 min ago OK Show player controls
+        remote on: Play
+        remote on: Set a PIN Lock adult or chosen groups behind a PIN
+OK      054 Sports has the match only a channel's name says
+OK      056 the recording made is listed
+        remote on: 2 min Programme 11 Entertainment 2 · 2:30 PM
+OK      057 recordings: one picked by OK
+OK      058 recordings: asked before deleting
+OK      060 recordings: deleted, the page out of picking
+
+form tv: 0 checks failed
+crashes: 0, not responding: 0
