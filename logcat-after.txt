@@ -1,0 +1,14 @@
+--------- beginning of system
+01-02 14:30:28.378   521  2394 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 result code=-92
+--------- beginning of main
+01-02 14:30:29.020  1086  1917 D EGL_emulation: app_time_stats: avg=666.43ms min=29.30ms max=1000.10ms count=3
+01-02 14:30:30.021  1086  1917 D EGL_emulation: app_time_stats: avg=500.37ms min=32.67ms max=968.08ms count=2
+01-02 14:30:30.212   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 14:30:32.022  1086  1917 D EGL_emulation: app_time_stats: avg=666.69ms min=44.07ms max=1000.62ms count=3
+01-02 14:30:33.022  4661  4691 W TimedProcessReaper: Memory state is: 125
+01-02 14:30:33.024  1086  1917 D EGL_emulation: app_time_stats: avg=501.00ms min=41.53ms max=960.46ms count=2
+01-02 14:30:34.048  1086  1917 D EGL_emulation: app_time_stats: avg=341.48ms min=24.92ms max=959.11ms count=3
+01-02 14:30:36.021  1086  1917 D EGL_emulation: app_time_stats: avg=986.39ms min=972.69ms max=1000.09ms count=2
+01-02 14:30:37.024  1086  1917 D EGL_emulation: app_time_stats: avg=1002.90ms min=1002.90ms max=1002.90ms count=1
+--------- beginning of kernel
+01-02 14:30:37.567     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6963 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

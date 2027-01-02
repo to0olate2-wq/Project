@@ -1,0 +1,7 @@
+[14:30:37] crash check (tablet, Android 14)
+[14:30:45] app running as pid ; sending it SIGABRT
+[14:30:51] after the signal:  (was )
+[14:30:51] !! the app was not stopped: this check says nothing
+[14:30:51] crash part of the system log: 0 lines, 0 from the crash dump
+[14:31:01] crash report on the next start (0 lines):
+[14:31:01] RESULT: !! the report has no crash details

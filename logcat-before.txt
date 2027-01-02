@@ -1,0 +1,20 @@
+--------- beginning of system
+01-02 14:21:39.249   521  2617 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 2000 result code=-92
+--------- beginning of main
+01-02 14:21:40.217   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 14:21:41.022  1086  1917 D EGL_emulation: app_time_stats: avg=1000.07ms min=999.63ms max=1000.51ms count=2
+--------- beginning of kernel
+01-02 14:21:41.203     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+01-02 14:21:42.022  1086  1917 D EGL_emulation: app_time_stats: avg=1000.13ms min=1000.13ms max=1000.13ms count=1
+01-02 14:21:43.144   521   905 D OomAdjuster: Not killing cached processes
+01-02 14:21:43.145  1017  1276 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-02 14:21:43.145  1017  1276 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-02 14:21:44.021  1086  1917 D EGL_emulation: app_time_stats: avg=999.32ms min=999.28ms max=999.35ms count=2
+01-02 14:21:46.021  1086  1917 D EGL_emulation: app_time_stats: avg=1000.04ms min=999.83ms max=1000.25ms count=2
+01-02 14:21:47.023  1086  1917 D EGL_emulation: app_time_stats: avg=1001.44ms min=1001.44ms max=1001.44ms count=1
+01-02 14:21:47.233   521   610 D ActivityManager: freezing 1574 android.process.acore
+01-02 14:21:47.234   521   610 D ActivityManager: freezing 4132 com.google.android.apps.messaging
+01-02 14:21:47.234   521   610 D ActivityManager: freezing 1820 com.google.process.gservices
+01-02 14:21:47.234   521   610 D ActivityManager: freezing 1740 com.google.process.gapps
+01-02 14:21:47.235   521   610 D ActivityManager: freezing 1990 android.process.media
+01-02 14:21:48.437     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6454 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
