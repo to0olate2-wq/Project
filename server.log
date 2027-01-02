@@ -1,0 +1,413 @@
+catalog: 1017 live, 1080 films, 120 series
+live 1017, films 1080, series 120, guide 4280107 bytes
+09:08:25 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+09:09:49 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+09:09:49 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -
+09:09:50 "GET /player_api.php?username=u&password=p&action=get_vod_categories HTTP/1.1" 200 -
+09:09:50 "GET /player_api.php?username=u&password=p&action=get_vod_streams HTTP/1.1" 200 -
+09:09:50 "GET /player_api.php?username=u&password=p&action=get_series_categories HTTP/1.1" 200 -
+09:09:50 "GET /player_api.php?username=u&password=p&action=get_series HTTP/1.1" 200 -
+09:09:50 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+09:09:52 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/1.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/1.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/2.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/3.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/4.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/5.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/6.png HTTP/1.1" 200 -
+09:09:52 "GET /img/poster/7.png HTTP/1.1" 200 -
+09:09:52 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=1 HTTP/1.1" 200 -
+09:09:52 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=2 HTTP/1.1" 200 -
+09:09:52 "GET /img/back/1.png HTTP/1.1" 200 -
+09:09:52 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=3 HTTP/1.1" 200 -
+09:09:53 "GET /player_api.php?username=u&password=p&action=get_vod_info&vod_id=4 HTTP/1.1" 200 -
+09:09:53 "GET /xmltv.php?username=u&password=p HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/42.png HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/36.png HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/39.png HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/33.png HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/30.png HTTP/1.1" 200 -
+09:09:54 "GET /img/poster/27.png HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=701&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=705&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=700&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=704&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=703&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=702&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=709&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=708&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=707&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=706&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=1&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=8&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=7&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=9&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=190&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=194&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=193&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=192&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=191&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=198&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=197&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=196&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=195&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=199&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=29&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=27&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=28&limit=6 HTTP/1.1" 200 -
+09:09:58 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=25&limit=6 HTTP/1.1" 200 -
+09:09:59 "GET /img/back/2.png HTTP/1.1" 200 -
+09:10:06 "GET /img/back/3.png HTTP/1.1" 200 -
+09:10:13 "GET /img/back/4.png HTTP/1.1" 200 -
+09:10:20 "GET /player_api.php?username=u&password=p&action=get_series_info&series_id=1 HTTP/1.1" 200 -
+09:10:27 "GET /player_api.php?username=u&password=p&action=get_series_info&series_id=2 HTTP/1.1" 200 -
+09:10:37 "GET /img/logo/5.png HTTP/1.1" 200 -
+09:10:37 "GET /img/logo/7.png HTTP/1.1" 200 -
+09:10:37 "GET /img/logo/6.png HTTP/1.1" 200 -
+09:10:38 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=5&limit=6 HTTP/1.1" 200 -
+09:10:38 "GET /live/u/p/5.ts HTTP/1.1" 200 -
+09:10:44 "GET /img/logo/8.png HTTP/1.1" 200 -
+09:10:44 "GET /img/logo/9.png HTTP/1.1" 200 -
+09:10:45 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=6&limit=6 HTTP/1.1" 200 -
+09:10:45 "GET /img/logo/10.png HTTP/1.1" 200 -
+REFUSED 6 while 5 is open
+09:10:46 code 403, message Forbidden
+09:10:46 "GET /live/u/p/6.ts HTTP/1.1" 403 -
+REFUSED 6 while 5 is open
+09:10:46 code 403, message Forbidden
+09:10:46 "GET /live/u/p/6.ts HTTP/1.1" 403 -
+09:10:47 "GET /live/u/p/6.ts HTTP/1.1" 200 -
+09:10:51 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=7&limit=6 HTTP/1.1" 200 -
+09:10:52 "GET /live/u/p/7.ts HTTP/1.1" 200 -
+09:10:52 "GET /img/logo/11.png HTTP/1.1" 200 -
+09:10:53 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=8&limit=6 HTTP/1.1" 200 -
+09:10:53 "GET /live/u/p/8.ts HTTP/1.1" 200 -
+09:11:12 "GET /img/logo/12.png HTTP/1.1" 200 -
+09:11:13 "GET /img/logo/13.png HTTP/1.1" 200 -
+09:11:19 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=10&limit=6 HTTP/1.1" 200 -
+09:11:19 "GET /live/u/p/10.ts HTTP/1.1" 200 -
+09:11:19 "GET /img/logo/14.png HTTP/1.1" 200 -
+09:11:20 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=11&limit=6 HTTP/1.1" 200 -
+REFUSED 11 while 10 is open
+09:11:20 code 403, message Forbidden
+09:11:20 "GET /live/u/p/11.ts HTTP/1.1" 403 -
+09:11:20 "GET /live/u/p/11.ts HTTP/1.1" 200 -
+09:11:39 "GET /img/logo/15.png HTTP/1.1" 200 -
+09:11:40 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=12&limit=6 HTTP/1.1" 200 -
+09:11:40 "GET /live/u/p/12.ts HTTP/1.1" 200 -
+09:11:40 "GET /img/logo/16.png HTTP/1.1" 200 -
+09:11:46 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=13&limit=6 HTTP/1.1" 200 -
+09:11:46 "GET /img/logo/17.png HTTP/1.1" 200 -
+REFUSED 13 while 12 is open
+09:11:46 code 403, message Forbidden
+09:11:46 "GET /live/u/p/13.ts HTTP/1.1" 403 -
+REFUSED 13 while 12 is open
+09:11:46 code 403, message Forbidden
+09:11:46 "GET /live/u/p/13.ts HTTP/1.1" 403 -
+09:11:47 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=14&limit=6 HTTP/1.1" 200 -
+09:11:47 "GET /live/u/p/14.ts HTTP/1.1" 200 -
+09:12:06 "GET /img/logo/18.png HTTP/1.1" 200 -
+09:12:07 "GET /img/logo/19.png HTTP/1.1" 200 -
+09:12:13 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=16&limit=6 HTTP/1.1" 200 -
+09:12:13 "GET /live/u/p/16.ts HTTP/1.1" 200 -
+09:12:13 "GET /img/logo/20.png HTTP/1.1" 200 -
+09:12:14 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=17&limit=6 HTTP/1.1" 200 -
+REFUSED 17 while 16 is open
+09:12:14 code 403, message Forbidden
+09:12:14 "GET /live/u/p/17.ts HTTP/1.1" 403 -
+09:12:15 "GET /live/u/p/17.ts HTTP/1.1" 200 -
+09:12:33 "GET /img/logo/21.png HTTP/1.1" 200 -
+09:12:34 "GET /img/logo/22.png HTTP/1.1" 200 -
+09:12:37 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=19&limit=6 HTTP/1.1" 200 -
+09:12:37 "GET /live/u/p/19.ts HTTP/1.1" 200 -
+09:12:40 "GET /img/logo/23.png HTTP/1.1" 200 -
+09:12:41 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=20&limit=6 HTTP/1.1" 200 -
+REFUSED 20 while 19 is open
+09:12:41 code 403, message Forbidden
+09:12:41 "GET /live/u/p/20.ts HTTP/1.1" 403 -
+09:12:42 "GET /live/u/p/20.ts HTTP/1.1" 200 -
+09:13:00 "GET /img/logo/24.png HTTP/1.1" 200 -
+09:13:01 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=21&limit=6 HTTP/1.1" 200 -
+09:13:01 "GET /live/u/p/21.ts HTTP/1.1" 200 -
+09:13:01 "GET /img/logo/25.png HTTP/1.1" 200 -
+09:13:07 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=22&limit=6 HTTP/1.1" 200 -
+REFUSED 22 while 21 is open
+09:13:07 code 403, message Forbidden
+09:13:07 "GET /live/u/p/22.ts HTTP/1.1" 403 -
+REFUSED 22 while 21 is open
+09:13:07 code 403, message Forbidden
+09:13:07 "GET /live/u/p/22.ts HTTP/1.1" 403 -
+09:13:07 "GET /img/logo/26.png HTTP/1.1" 200 -
+09:13:08 "GET /live/u/p/22.ts HTTP/1.1" 200 -
+09:13:08 "GET /live/u/p/23.ts HTTP/1.1" 200 -
+09:13:08 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=23&limit=6 HTTP/1.1" 200 -
+09:13:27 "GET /img/logo/27.png HTTP/1.1" 200 -
+09:13:28 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=24&limit=6 HTTP/1.1" 200 -
+09:13:28 "GET /live/u/p/24.ts HTTP/1.1" 200 -
+09:13:28 "GET /img/logo/28.png HTTP/1.1" 200 -
+09:13:34 "GET /img/logo/29.png HTTP/1.1" 200 -
+09:13:34 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=25&limit=6 HTTP/1.1" 200 -
+REFUSED 25 while 24 is open
+09:13:35 code 403, message Forbidden
+09:13:35 "GET /live/u/p/25.ts HTTP/1.1" 403 -
+REFUSED 25 while 24 is open
+09:13:35 code 403, message Forbidden
+09:13:35 "GET /live/u/p/25.ts HTTP/1.1" 403 -
+09:13:35 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=26&limit=6 HTTP/1.1" 200 -
+09:13:35 "GET /live/u/p/26.ts HTTP/1.1" 200 -
+09:13:54 "GET /img/logo/30.png HTTP/1.1" 200 -
+09:13:55 "GET /img/logo/31.png HTTP/1.1" 200 -
+09:14:01 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=28&limit=6 HTTP/1.1" 200 -
+09:14:01 "GET /live/u/p/28.ts HTTP/1.1" 200 -
+09:14:01 "GET /img/logo/32.png HTTP/1.1" 200 -
+09:14:02 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=29&limit=6 HTTP/1.1" 200 -
+09:14:02 "GET /live/u/p/29.ts HTTP/1.1" 200 -
+09:14:21 "GET /live/u/p/29.ts HTTP/1.1" 200 -
+09:14:21 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=100&limit=6 HTTP/1.1" 200 -
+09:14:21 "GET /live/u/p/100.ts HTTP/1.1" 200 -
+09:14:21 "GET /img/logo/40.png HTTP/1.1" 200 -
+09:14:21 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:21 "GET /hls/part/hd1.ts HTTP/1.1" 200 -
+09:14:22 "GET /hls/part/hd2.ts HTTP/1.1" 200 -
+09:14:22 "GET /hls/part/hd3.ts HTTP/1.1" 200 -
+09:14:22 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:22 "GET /hls/part/hd4.ts HTTP/1.1" 200 -
+09:14:23 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:24 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:24 "GET /hls/part/hd5.ts HTTP/1.1" 200 -
+09:14:25 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:26 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:26 "GET /hls/part/hd6.ts HTTP/1.1" 200 -
+09:14:26 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:27 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:27 "GET /hls/part/hd7.ts HTTP/1.1" 200 -
+09:14:28 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:29 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:30 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:30 "GET /hls/part/hd8.ts HTTP/1.1" 200 -
+09:14:31 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:32 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:14:32 "GET /hls/part/hd9.ts HTTP/1.1" 200 -
+09:14:32 "GET /img/logo/53.png HTTP/1.1" 200 -
+09:14:32 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=53&limit=6 HTTP/1.1" 200 -
+09:14:32 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+09:14:41 "GET /img/logo/54.png HTTP/1.1" 200 -
+09:14:41 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=54&limit=6 HTTP/1.1" 200 -
+REFUSED 54 while 53 is open
+09:14:41 code 403, message Forbidden
+09:14:41 "GET /live/u/p/54.ts HTTP/1.1" 403 -
+09:14:42 "GET /live/u/p/54.ts HTTP/1.1" 200 -
+09:14:50 "GET /img/logo/55.png HTTP/1.1" 200 -
+09:14:50 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=55&limit=6 HTTP/1.1" 200 -
+REFUSED 55 while 54 is open
+09:14:50 code 403, message Forbidden
+09:14:50 "GET /live/u/p/55.ts HTTP/1.1" 403 -
+09:14:50 "GET /live/u/p/55.ts HTTP/1.1" 200 -
+09:14:59 "GET /img/logo/56.png HTTP/1.1" 200 -
+09:14:59 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=56&limit=6 HTTP/1.1" 200 -
+REFUSED 56 while 55 is open
+09:14:59 code 403, message Forbidden
+09:14:59 "GET /live/u/p/56.ts HTTP/1.1" 403 -
+09:14:59 "GET /live/u/p/56.ts HTTP/1.1" 200 -
+09:15:09 "GET /img/logo/57.png HTTP/1.1" 200 -
+09:15:09 "GET /live/u/p/56.ts HTTP/1.1" 200 -
+09:15:09 "GET /img/logo/59.png HTTP/1.1" 200 -
+09:15:09 "GET /img/logo/58.png HTTP/1.1" 200 -
+09:15:12 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=110&limit=6 HTTP/1.1" 200 -
+09:15:12 "GET /img/logo/50.png HTTP/1.1" 200 -
+REFUSED 110 while 56 is open
+09:15:12 code 403, message Forbidden
+09:15:12 "GET /live/u/p/110.ts HTTP/1.1" 403 -
+09:15:13 "GET /live/u/p/110.ts HTTP/1.1" 200 -
+09:15:22 "GET /img/logo/51.png HTTP/1.1" 200 -
+REFUSED 111 while 110 is open
+09:15:22 code 403, message Forbidden
+09:15:22 "GET /live/u/p/111.ts HTTP/1.1" 403 -
+09:15:22 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=111&limit=6 HTTP/1.1" 200 -
+09:15:23 "GET /live/u/p/111.ts HTTP/1.1" 200 -
+09:15:31 "GET /img/logo/52.png HTTP/1.1" 200 -
+09:15:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=112&limit=6 HTTP/1.1" 200 -
+REFUSED 112 while 111 is open
+09:15:31 code 403, message Forbidden
+09:15:31 "GET /live/u/p/112.ts HTTP/1.1" 403 -
+09:15:31 "GET /live/u/p/112.ts HTTP/1.1" 200 -
+09:15:40 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=113&limit=6 HTTP/1.1" 200 -
+REFUSED 113 while 112 is open
+09:15:40 code 403, message Forbidden
+09:15:40 "GET /live/u/p/113.ts HTTP/1.1" 403 -
+09:15:40 "GET /live/u/p/113.ts HTTP/1.1" 200 -
+REFUSED 114 while 113 is open
+09:15:49 code 403, message Forbidden
+09:15:49 "GET /live/u/p/114.ts HTTP/1.1" 403 -
+09:15:49 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=114&limit=6 HTTP/1.1" 200 -
+09:15:49 "GET /live/u/p/114.ts HTTP/1.1" 200 -
+09:15:59 "GET /live/u/p/114.ts HTTP/1.1" 200 -
+09:16:02 "GET /img/logo/0.png HTTP/1.1" 200 -
+REFUSED 120 while 114 is open
+09:16:03 code 403, message Forbidden
+09:16:03 "GET /live/u/p/120.ts HTTP/1.1" 403 -
+09:16:03 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=120&limit=6 HTTP/1.1" 200 -
+REFUSED 120 while 114 is open
+09:16:03 code 403, message Forbidden
+09:16:03 "GET /live/u/p/120.ts HTTP/1.1" 403 -
+REFUSED 120 while 114 is open
+09:16:03 code 403, message Forbidden
+09:16:03 "GET /live/u/p/120.ts HTTP/1.1" 403 -
+09:16:04 "GET /live/u/p/120.ts HTTP/1.1" 200 -
+09:16:12 "GET /img/logo/1.png HTTP/1.1" 200 -
+09:16:12 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=121&limit=6 HTTP/1.1" 200 -
+REFUSED 121 while 120 is open
+09:16:12 code 403, message Forbidden
+09:16:12 "GET /live/u/p/121.ts HTTP/1.1" 403 -
+09:16:13 "GET /live/u/p/121.ts HTTP/1.1" 200 -
+09:16:21 "GET /img/logo/2.png HTTP/1.1" 200 -
+09:16:21 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=122&limit=6 HTTP/1.1" 200 -
+REFUSED 122 while 121 is open
+09:16:21 code 403, message Forbidden
+09:16:21 "GET /live/u/p/122.ts HTTP/1.1" 403 -
+09:16:22 "GET /live/u/p/122.ts HTTP/1.1" 200 -
+09:16:30 "GET /img/logo/3.png HTTP/1.1" 200 -
+09:16:30 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=123&limit=6 HTTP/1.1" 200 -
+REFUSED 123 while 122 is open
+09:16:30 code 403, message Forbidden
+09:16:30 "GET /live/u/p/123.ts HTTP/1.1" 403 -
+09:16:31 "GET /live/u/p/123.ts HTTP/1.1" 200 -
+09:16:39 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=124&limit=6 HTTP/1.1" 200 -
+09:16:39 "GET /img/logo/4.png HTTP/1.1" 200 -
+REFUSED 124 while 123 is open
+09:16:39 code 403, message Forbidden
+09:16:39 "GET /live/u/p/124.ts HTTP/1.1" 403 -
+09:16:40 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:16:49 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:16:54 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:16:54 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=124&limit=6 HTTP/1.1" 200 -
+09:17:21 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:17:29 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=197&limit=6 HTTP/1.1" 200 -
+09:17:29 "GET /live/u/p/197.ts HTTP/1.1" 200 -
+09:17:37 "GET /live/u/p/293.ts HTTP/1.1" 200 -
+09:17:37 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=293&limit=6 HTTP/1.1" 200 -
+09:17:42 "GET /img/logo/41.png HTTP/1.1" 200 -
+09:17:43 "GET /img/logo/42.png HTTP/1.1" 200 -
+09:17:43 "GET /img/logo/43.png HTTP/1.1" 200 -
+09:17:43 "GET /img/logo/44.png HTTP/1.1" 200 -
+09:17:43 "GET /img/logo/45.png HTTP/1.1" 200 -
+09:17:43 "GET /img/logo/46.png HTTP/1.1" 200 -
+09:17:44 "GET /live/u/p/341.ts HTTP/1.1" 200 -
+09:17:44 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=341&limit=6 HTTP/1.1" 200 -
+09:17:58 "GET /live/u/p/341.ts HTTP/1.1" 200 -
+09:18:04 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=437&limit=6 HTTP/1.1" 200 -
+09:18:04 "GET /live/u/p/437.ts HTTP/1.1" 200 -
+09:18:31 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=389&limit=6 HTTP/1.1" 200 -
+09:18:31 "GET /live/u/p/389.ts HTTP/1.1" 200 -
+09:18:38 "GET /live/u/p/437.ts HTTP/1.1" 200 -
+09:18:52 "GET /live/u/p/437.ts HTTP/1.1" 200 -
+09:19:05 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=725&limit=6 HTTP/1.1" 200 -
+09:19:05 "GET /live/u/p/725.ts HTTP/1.1" 200 -
+09:19:19 "GET /live/u/p/725.ts HTTP/1.1" 200 -
+09:19:24 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=821&limit=6 HTTP/1.1" 200 -
+09:19:24 "GET /live/u/p/821.ts HTTP/1.1" 200 -
+09:19:30 "GET /img/logo/34.png HTTP/1.1" 200 -
+09:19:30 "GET /img/logo/33.png HTTP/1.1" 200 -
+09:19:32 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=869&limit=6 HTTP/1.1" 200 -
+09:19:32 "GET /live/u/p/869.ts HTTP/1.1" 200 -
+09:19:46 "GET /live/u/p/869.ts HTTP/1.1" 200 -
+09:19:51 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:19:51 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=965&limit=6 HTTP/1.1" 200 -
+09:20:12 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:20:39 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:21:06 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:21:10 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=100&limit=6 HTTP/1.1" 200 -
+09:21:10 "GET /live/u/p/100.ts HTTP/1.1" 200 -
+09:21:10 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:10 "GET /hls/part/hd206.ts HTTP/1.1" 200 -
+09:21:10 "GET /hls/part/hd207.ts HTTP/1.1" 200 -
+09:21:10 "GET /hls/part/hd208.ts HTTP/1.1" 200 -
+09:21:10 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:11 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:12 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:12 "GET /hls/part/hd209.ts HTTP/1.1" 200 -
+09:21:13 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:14 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:14 "GET /hls/part/hd210.ts HTTP/1.1" 200 -
+09:21:15 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:16 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:16 "GET /hls/part/hd211.ts HTTP/1.1" 200 -
+09:21:16 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:17 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:17 "GET /hls/part/hd212.ts HTTP/1.1" 200 -
+09:21:18 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:19 "GET /hls/100/hd.m3u8 HTTP/1.1" 200 -
+09:21:20 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=53&limit=6 HTTP/1.1" 200 -
+09:21:20 "GET /live/u/p/53.ts HTTP/1.1" 200 -
+09:21:28 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=54&limit=6 HTTP/1.1" 200 -
+REFUSED 54 while 53 is open
+09:21:28 code 403, message Forbidden
+09:21:28 "GET /live/u/p/54.ts HTTP/1.1" 403 -
+09:21:29 "GET /live/u/p/54.ts HTTP/1.1" 200 -
+09:21:37 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=55&limit=6 HTTP/1.1" 200 -
+REFUSED 55 while 54 is open
+09:21:37 code 403, message Forbidden
+09:21:37 "GET /live/u/p/55.ts HTTP/1.1" 403 -
+09:21:38 "GET /live/u/p/55.ts HTTP/1.1" 200 -
+09:21:46 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=56&limit=6 HTTP/1.1" 200 -
+REFUSED 56 while 55 is open
+09:21:46 code 403, message Forbidden
+09:21:46 "GET /live/u/p/56.ts HTTP/1.1" 403 -
+09:21:47 "GET /live/u/p/56.ts HTTP/1.1" 200 -
+09:21:56 "GET /live/u/p/56.ts HTTP/1.1" 200 -
+09:21:59 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:22:00 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=110&limit=6 HTTP/1.1" 200 -
+09:22:00 "GET /live/u/p/110.ts HTTP/1.1" 200 -
+09:22:10 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=111&limit=6 HTTP/1.1" 200 -
+REFUSED 111 while 110 is open
+09:22:10 code 403, message Forbidden
+09:22:10 "GET /live/u/p/111.ts HTTP/1.1" 403 -
+09:22:10 "GET /live/u/p/111.ts HTTP/1.1" 200 -
+09:22:19 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=112&limit=6 HTTP/1.1" 200 -
+REFUSED 112 while 111 is open
+09:22:19 code 403, message Forbidden
+09:22:19 "GET /live/u/p/112.ts HTTP/1.1" 403 -
+09:22:19 "GET /live/u/p/112.ts HTTP/1.1" 200 -
+09:22:28 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=113&limit=6 HTTP/1.1" 200 -
+REFUSED 113 while 112 is open
+09:22:28 code 403, message Forbidden
+09:22:28 "GET /live/u/p/113.ts HTTP/1.1" 403 -
+09:22:28 "GET /live/u/p/113.ts HTTP/1.1" 200 -
+09:22:36 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=114&limit=6 HTTP/1.1" 200 -
+REFUSED 114 while 113 is open
+09:22:36 code 403, message Forbidden
+09:22:36 "GET /live/u/p/114.ts HTTP/1.1" 403 -
+09:22:37 "GET /live/u/p/114.ts HTTP/1.1" 200 -
+09:22:46 "GET /live/u/p/114.ts HTTP/1.1" 200 -
+09:22:49 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:22:50 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=120&limit=6 HTTP/1.1" 200 -
+REFUSED 120 while 965 is open
+09:22:50 code 403, message Forbidden
+09:22:50 "GET /live/u/p/120.ts HTTP/1.1" 403 -
+09:22:50 "GET /live/u/p/120.ts HTTP/1.1" 200 -
+09:23:00 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=121&limit=6 HTTP/1.1" 200 -
+REFUSED 121 while 120 is open
+09:23:00 code 403, message Forbidden
+09:23:00 "GET /live/u/p/121.ts HTTP/1.1" 403 -
+09:23:00 "GET /live/u/p/121.ts HTTP/1.1" 200 -
+09:23:09 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=122&limit=6 HTTP/1.1" 200 -
+REFUSED 122 while 121 is open
+09:23:09 code 403, message Forbidden
+09:23:09 "GET /live/u/p/122.ts HTTP/1.1" 403 -
+09:23:09 "GET /live/u/p/122.ts HTTP/1.1" 200 -
+09:23:18 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=123&limit=6 HTTP/1.1" 200 -
+REFUSED 123 while 122 is open
+09:23:18 code 403, message Forbidden
+09:23:18 "GET /live/u/p/123.ts HTTP/1.1" 403 -
+09:23:18 "GET /live/u/p/123.ts HTTP/1.1" 200 -
+REFUSED 124 while 123 is open
+09:23:27 code 403, message Forbidden
+09:23:27 "GET /live/u/p/124.ts HTTP/1.1" 403 -
+09:23:27 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:23:36 "GET /live/u/p/124.ts HTTP/1.1" 200 -
+09:23:39 "GET /live/u/p/965.ts HTTP/1.1" 200 -
+09:23:43 "GET /player_api.php?username=u&password=p&action=get_short_epg&stream_id=124&limit=6 HTTP/1.1" 200 -
+09:23:43 "GET /live/u/p/124.ts HTTP/1.1" 200 -
