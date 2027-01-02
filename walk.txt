@@ -1,0 +1,64 @@
+[08:41:25] form phone, screen 1080x2400
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.falak.player/.ui.MainActivity
+TotalTime: 2751
+WaitTime: 2761
+Complete
+no element: Wait
+[08:42:27] shot 01-start
+tapped Live at 345,2264
+[08:42:40] shot 02-live
+[08:42:43]   [live] channels open: 5
+[08:42:51] shot 03-swiped-next
+[08:42:54]   [swiped] channels open: 6
+[08:43:01] shot 04-swiped-back
+[08:43:09] shot 05-next-group
+[08:43:11]   [group] channels open: 5
+tapped Sound off at 895,662
+[08:43:16] shot 06-sound-off
+[08:43:25] shot 07-scrolled
+  [live] Total frames rendered: 48
+  [live] Janky frames: 48 (100.00%)
+  [live] Janky frames (legacy): 48 (100.00%)
+  [live] 50th percentile: 150ms
+  [live] 90th percentile: 300ms
+  [live] 95th percentile: 350ms
+  [live] 99th percentile: 400ms
+  [live] Number Slow UI thread: 33
+  [live] Number Frame deadline missed: 48
+  [live] Number Frame deadline missed (legacy): 48
+  [live] 50th gpu percentile: 4950ms
+  [live] 90th gpu percentile: 4950ms
+  [live] 95th gpu percentile: 4950ms
+  [live] 99th gpu percentile: 4950ms
+tapped All groups at 92,968
+[08:43:41] shot 08-groups
+tapped Full screen at 540,432
+[08:43:58] shot 09-full-screen
+[08:44:00]   [full] channels open: 5
+[08:44:07] shot 10-back
+[08:44:09]   [back] channels open: 5
+tapped Search at 1011,197
+[08:44:19] shot 11-search
+tapped Films at 540,2264
+[08:44:31] shot 12-films
+[08:44:36] shot 13-films-scrolled
+tapped All films at 481,355
+[08:44:48] shot 14-all-films
+tapped Play at 914,994
+[08:45:43] shot 15-film-playing
+[08:45:49] shot 16-film-back
+[08:45:53] shot 17-films-again
+tapped Series at 735,2264
+[08:46:02] shot 18-series
+tapped Home at 150,2264
+[08:46:11] shot 19-home
+[08:46:18] shot 20-side-home
+tapped Live at 211,449
+[08:46:29] shot 21-side-live
+tapped Films at 211,601
+[08:46:38] shot 22-side-films
+[08:46:43] shot 23-upright
