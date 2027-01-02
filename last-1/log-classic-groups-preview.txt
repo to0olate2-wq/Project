@@ -1,0 +1,658 @@
+--------- beginning of main
+01-02 10:21:08.826  3266  3278 I pp.falak.playe: Background young concurrent copying GC freed 1202526(21MB) AllocSpace objects, 1(20KB) LOS objects, 16% free, 97MB/117MB, paused 30us total 239.606ms
+01-02 10:21:09.451  3266  3518 E libc    : Access denied finding property "vendor.display-size"
+01-02 10:21:09.513  3266  5484 I OMXClient: IOmx service obtained
+01-02 10:21:09.513   391   425 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+01-02 10:21:09.515  3266  5483 D SurfaceUtils: connecting to surface 0xe504fbf8, reason connectToSurface
+01-02 10:21:09.516  3266  5483 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 3344389
+01-02 10:21:09.516  3266  5483 D SurfaceUtils: disconnecting from surface 0xe504fbf8, reason connectToSurface(reconnect)
+01-02 10:21:09.516  3266  5483 D SurfaceUtils: connecting to surface 0xe504fbf8, reason connectToSurface(reconnect)
+01-02 10:21:09.516   391   425 E OMXNodeInstance: getExtensionIndex(0xea141510:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+01-02 10:21:09.516  3266  5484 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+01-02 10:21:09.516   391   425 E OMXNodeInstance: getParameter(0xea141510:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+01-02 10:21:09.516   391   425 W OMXNodeInstance: [0xea141510:google.h264.decoder] component does not support metadata mode; using fallback
+01-02 10:21:09.517   391   425 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+01-02 10:21:09.517   391   425 E OMXNodeInstance: setConfig(0xea141510:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+01-02 10:21:09.517  3266  5484 I ACodec  : codec does not support config priority (err -1010)
+01-02 10:21:09.517   391   425 E OMXNodeInstance: getConfig(0xea141510:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+01-02 10:21:09.518   391   425 E OMXNodeInstance: getConfig(0xea141510:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+01-02 10:21:09.521   386  2091 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+01-02 10:21:09.523   391  5485 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+01-02 10:21:09.524   391  3638 E OMXNodeInstance: getConfig(0xea141510:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+01-02 10:21:09.535  3266  5487 I OMXClient: IOmx service obtained
+01-02 10:21:09.538   391   391 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+01-02 10:21:09.546   391   391 E OMXNodeInstance: setConfig(0xea140630:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+01-02 10:21:09.546  3266  5487 I ACodec  : codec does not support config priority (err -2147483648)
+01-02 10:21:09.546   391   425 E OMXNodeInstance: setConfig(0xea140630:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+01-02 10:21:09.546  3266  5487 I ACodec  : codec does not support config operating rate (err -2147483648)
+01-02 10:21:09.546   391   425 E OMXNodeInstance: getConfig(0xea140630:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+01-02 10:21:09.547   391   425 D SoftAAC2: get OMX_IndexParamAudioAndroidAacDrcPresentation
+01-02 10:21:09.592   391  5488 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+01-02 10:21:09.593   391   425 D SoftAAC2: get OMX_IndexParamAudioAndroidAacDrcPresentation
+01-02 10:21:09.598   308  3632 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+01-02 10:21:09.598   308  3632 D AudioFlinger: Client defaulted notificationFrames to 12000 for frameCount 24000
+01-02 10:21:09.598   308  3632 D AF::TrackHandle: OpPlayAudio: track:58 usage:1 not muted
+01-02 10:21:09.600   471  5026 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:09.600   471  5026 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:09.603   471  1402 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:09.603   471  1402 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:09.640  3266  5483 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #103
+01-02 10:21:09.650   282   324 D goldfish-address-space: claimShared: Ask to claim region [0x3fcc45000 0x3fcc9a000]
+01-02 10:21:09.738  3266  5483 D SoftwareRenderer: setting dataspace on output surface to #103
+01-02 10:21:09.742   308  3632 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+01-02 10:21:09.742   308  3632 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+01-02 10:21:09.743   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(2)
+01-02 10:21:09.743   471  5026 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:09.783  3266  3518 D AudioTrack: getTimestamp_l(18): device stall time corrected using current time 151166871573
+01-02 10:21:09.783   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(11)
+01-02 10:21:09.784   282   324 D goldfish-address-space: claimShared: Ask to claim region [0x3fcc9a000 0x3fccef000]
+01-02 10:21:09.846   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(29)
+01-02 10:21:09.966   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(22)
+01-02 10:21:10.032   282   324 D goldfish-address-space: claimShared: Ask to claim region [0x3fccef000 0x3fcd44000]
+01-02 10:21:10.033   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(23)
+01-02 10:21:10.161   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(76)
+01-02 10:21:10.219   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(42)
+01-02 10:21:10.388   282   324 D goldfish-address-space: claimShared: Ask to claim region [0x3fcd44000 0x3fcd99000]
+01-02 10:21:10.486  4164  4227 I Finsky  : [281] ppi.d(54): SU: Patched com.android.vending (format 5) from 83521958 to 85481308
+01-02 10:21:10.496  4164  4227 I Finsky  : [281] ixv.t(1): remove(1)
+01-02 10:21:10.499  4318  4318 I Finsky:background: [2] lqz.onCreate(2): IPC-SERVER: Starting gRPC host service...
+01-02 10:21:10.503  4318  5525 I Finsky:background: [306] jim.i(1): remove(request_id=1)
+01-02 10:21:10.509  4164  4164 I Finsky  : [2] xqk.d(2): registerListener
+01-02 10:21:10.509  4164  4164 I Finsky  : [2] ixv.p(1): enqueue()
+01-02 10:21:10.534  4318  5527 I Finsky:background: [308] jim.f(24): onRemove(request_id=1, files_to_download=1, group_id=Google Play, display_data[invisible=true, title=Google Play], network_restrictions=4, status=succeeded, bytes_downloaded=11656232, total_bytes=11656232, retry[count=0, next_retry=n/a])
+01-02 10:21:10.550  4318  5525 I Finsky:background: [306] jim.e(12): enqueue(request_id=2, files_to_download=1, context[group_id=Google Play], display_data[invisible=true, title=Google Play], network_restrictions=4)
+01-02 10:21:10.555  4164  4164 I Finsky  : [2] xqk.d(2): registerListener
+01-02 10:21:10.555  4164  4164 I Finsky  : [2] ixv.p(1): enqueue()
+01-02 10:21:10.559  4318  5525 I Finsky:background: [306] jim.e(12): enqueue(request_id=3, files_to_download=1, context[group_id=Google Play], display_data[invisible=true, title=Google Play], network_restrictions=4)
+01-02 10:21:10.560  4164  4164 I Finsky  : [2] xqk.d(2): registerListener
+01-02 10:21:10.560  4164  4164 I Finsky  : [2] ixv.p(1): enqueue()
+01-02 10:21:10.570  4318  5525 I Finsky:background: [306] jim.e(12): enqueue(request_id=4, files_to_download=1, context[group_id=Google Play], display_data[invisible=true, title=Google Play], network_restrictions=4)
+01-02 10:21:10.583  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <2:QUEUED with WAITING_FOR_START:0%[0%]>.
+01-02 10:21:10.584  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 1
+01-02 10:21:10.589  4318  5527 I Finsky:background: [308] jlw.b(1): Starting invisible download job
+01-02 10:21:10.599  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <3:QUEUED with WAITING_FOR_START:0%[0%]>.
+01-02 10:21:10.606  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 1
+01-02 10:21:10.618  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <4:QUEUED with WAITING_FOR_START:0%[0%]>.
+01-02 10:21:10.622  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 1
+01-02 10:21:10.635  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <2:RUNNING:0%[0%]>.
+01-02 10:21:10.636  4318  4651 I Finsky:background: [297] myw.accept(10): SCH: Scheduling phonesky job Id: 40-9998, CT: 1798885270608, Constraints: [{ L: 0, D: 86400000, C: 1, I: 1, N: 1 }, { L: 0, D: 0, C: 1, I: 1, N: 0 }]
+01-02 10:21:10.637  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:10.642  4318  4651 I Finsky:background: [297] phm.apply(22): SCH: Scheduling 2 system job(s)
+01-02 10:21:10.642  4318  4651 I Finsky:background: [297] pkf.d(4): SCH: Scheduling system job Id: 10002, L: 0, D: 86399966, C: false, I: false, N: 1
+01-02 10:21:10.644  4318  4632 I Finsky:background: [289] ste.K(2): Reading task has started.
+01-02 10:21:10.644  4318  4630 I Finsky:background: [287] ste.L(2): Writing task has started.
+01-02 10:21:10.646  4318  4632 I Finsky:background: [289] ste.E(22): Open stream from https://play.googleapis.com/download/by-token/download?token=AOTCm0SU_RAZBc9qiyzLhE82TnKtfPwEXTSwl7WfFv0p7G2GmIoGh5vdfgn_izGawsmdEsXBK6Qo2SWWfPKxGocyfMfVcHtINJlRqPOlO91neUP8m3s1roe5wL8_gvVux_ey4s4z-Y5aLel4weUarHiyNpFqGxA-qN_54GvqK7wO8SUaPr-xuBvIE_n9401Z80rXU4qZ7oZKvIzgpGNSRQyk12BZ0298cpYbCUKbfSLYoS2quUU8w04sTeU9npB_IfdTYPNCfAWxy-kcGJrze8GC8Ekd9Gh8132ga0BDFJOLvcX71QYgHtOrfk6shSt_buaisOT0D28QHzdwEYPLLyDPDn1UlUV9KytDB6gxc07B-r53wwAl4-2FNcKRPdZMOuJF6dhrBKQdn3JQoFzr0Gp52r_I2D-IDqy5-gI&cpn=khCqzdww89-foYZg&isid=XPjUslj5SXur9lzYNl99Bg&isbg=1 [byteRangeStart=0-byteRangeStop=0]
+01-02 10:21:10.650  4318  4651 I Finsky:background: [297] pkf.d(4): SCH: Scheduling system job Id: 10003, L: 0, D: 0, C: false, I: false, N: 0
+01-02 10:21:10.650  4318  4318 I Finsky:background: [2] plv.onStartJob(4): SCH: job service start with id 10002.
+01-02 10:21:10.654  4318  4318 I Finsky:background: [2] plv.onStartJob(4): SCH: job service start with id 10003.
+01-02 10:21:10.670  4318  5532 I Finsky:background: [309] pkl.a(93): SCH: Satisfied jobs for 10002 are: 40-9998
+01-02 10:21:10.679  4318  5537 I Finsky:background: [310] pht.accept(15): SCH: Job 40-9998 starting
+01-02 10:21:10.679  4318  4318 I Finsky:background: [2] InvisibleRunJob.v(1): Running InvisibleRunJob
+01-02 10:21:10.681  4318  5532 I Finsky:background: [309] pkl.a(93): SCH: Satisfied jobs for 10003 are: 40-9998
+01-02 10:21:10.685  3266  3266 I FalakTiming: copies and Top 10 (worked out) in 74661 ms
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.685  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:10.731  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.731  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:10.738  2419  2419 I chromium: [2419:2419:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=4
+01-02 10:21:10.738  2419  2419 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+01-02 10:21:10.738  2419  2419 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+01-02 10:21:10.738  2419  2419 I chromium: [metrics_stat_logger] Setup.eureka_info.Local=2
+01-02 10:21:10.738  2419  2419 I chromium: [metrics_stat_logger] Setup.eureka_info.Local.200=2
+01-02 10:21:10.778  2419  2480 I chromium: [2419:2480:INFO:wifi_proximity.cc(177)] Request scan.
+01-02 10:21:10.795   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(3)
+01-02 10:21:10.890  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.890  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.890  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:10.891  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.891  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.891  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:10.893  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:10.894  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.022  3266  3266 I FalakTiming: search list ready in 337 ms
+01-02 10:21:11.034  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.034  4318  4632 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:11.118  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <2:RUNNING:0%[0%]>.
+01-02 10:21:11.119  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:11.339   282   324 D goldfish-address-space: claimShared: Ask to claim region [0x3fcd99000 0x3fd582000]
+01-02 10:21:11.351   156   156 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+01-02 10:21:11.352  5557  5557 I Gralloc4: mapper 4.x is not supported
+01-02 10:21:11.356  5557  5557 D HostConnection: createUnique: call
+01-02 10:21:11.358  5557  5557 D HostConnection: HostConnection::get() New Host Connection established 0xea940e80, tid 5557
+01-02 10:21:11.358  5557  5557 D goldfish-address-space: allocate: Ask for block of size 0x100
+01-02 10:21:11.358  5557  5557 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3fbffe000 size 0x2000
+01-02 10:21:11.381  5557  5557 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 10:21:11.479  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <2:RUNNING:100%[100%]>.
+01-02 10:21:11.482  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:11.488  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <2:SUCCEEDED>.
+01-02 10:21:11.490  4164  4164 I Finsky  : [2] DownloadServiceReceiver.c(4): DSR: Download completion broadcast received by main process
+01-02 10:21:11.490  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 3
+01-02 10:21:11.490  4164  4164 I Finsky  : [2] xqk.e(2): unregisterListener
+01-02 10:21:11.570  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <3:RUNNING:0%[0%]>.
+01-02 10:21:11.573  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:11.574  4318  4630 I Finsky:background: [287] ste.K(2): Reading task has started.
+01-02 10:21:11.575  4318  4630 I Finsky:background: [287] ste.E(22): Open stream from https://play.googleapis.com/download/by-token/download?token=AOTCm0RHhDtZ4rjSz9V2-2wcQ_rbPqSk-QeNrhkW5f1KJEJfu4bHRKWxbLHUbEkl_E1MrFV6o3IfFvTQx871c64Zpez-VXc2YZqWhkt8sqZDjriVkVsSyt6Aca94tOB0aL7sThg4IqvTPvp6BhMyzhn_HRGOxWsuybyl0D7v3kjTLhYfEtEYFm7dpYINL1uivOWSL2W7H-Xu6qO0wDzcOnI4gaDShK79LhdtcaHO32YMEbB7dBEv1Gc40J-B2eLUlXX9dIHUlS3wIg4UP1o_GWBRgRpyDqAc4zs7nDWqVMZ0thRdIJhu16ouIHYtbofvLcZPaOE5Q5AmmuhcnxmRCBR291kTbepaiQcbEbBiLSG-o33WZR28FaXDfqM91k29m8uxIvUzblTT8woGu4CyQ1bMJpBpF_3DrSgK814y6ko&cpn=YkltChinFLCc9YcH&isid=XPjUslj5SXur9lzYNl99Bg&isbg=1 [byteRangeStart=0-byteRangeStop=0]
+01-02 10:21:11.575  4318  4631 I Finsky:background: [288] ste.L(2): Writing task has started.
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.585  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.611  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.612  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.754  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:11.762   280   280 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+01-02 10:21:11.762   280   280 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+01-02 10:21:11.763   280   280 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid4
+01-02 10:21:11.763   280   280 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid4
+01-02 10:21:11.763   280   280 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid4
+01-02 10:21:11.763  2419  2500 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+01-02 10:21:11.763   280   280 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+01-02 10:21:11.763   280   280 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+01-02 10:21:11.830  5579  5579 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:11.831  5579  5579 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:11.831  5579  5579 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:11.831  5579  5579 I AndroidRuntime: Using default boot image
+01-02 10:21:11.831  5579  5579 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:11.831  5579  5579 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:11.831  5579  5579 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:11.843  2419  2500 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgRBRH9hGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BWgNZkPaEr71NvcQDS8npa8keQ_V-CWOUl2zlxhweb0co3wQQHqpoVzEYFqjSVYgu_1p1x5exgY6N2zgXc7AxwR_HjB0HrHVES6lN96qQquo6YsfzYcgrEiNp4UTIkzdlPYj6XJaVx-UgSOE5BdQMdCT00zr4E3k5swAT0CakYQAfgRJI4wHG6J14UWaw0EjiLQsMRNtZHkLDSvG5yDBo40SA2lKSnmmw9QJAGfjrw3qK2eSBXCoEXrxgHXtEOUN7F5KUskdT5G2iwpYfEDyywMiCScu3WmcglbtLYrzY-TChqzV3rYhLoZ8wQtCjpUC6kxB2L83q5vU6a6ZAGw8vFCOfA13qb9htA7oCDqqsYz5i_5GCj5do3vMGsB6LN8t7Q5ZvzLQPArUy-AxyoP6Qd546kTswq_ILJGWGAtkA61LA57Pd-kOegSZH6fo91iNBaVMEktzqCguF5eqt4Wp-sEq5PUI_fHu36u6coZq5WyE_kO__ltTcu8k54M1O7rfsk794ROyMBbsG1QEyyJ3PTYCVLVJ8Csb7PV60WpEIi4fQ61pNDCH92c5LKfw9fVY0GisQrhXVbGa0rrIXrQQ_OjceqETkCqUywS1sTqO0X6bxRGVU0ygHXKw1gPvhDiaKSGL4f_lGoY3bXrpaZ4ZjyIwKAHUFb_DcGMWb34ZeGDowI2UbYTZKVCHHKqjiB1Dxpkxy7ML13BYwsGjUmkJWGh6r40z53q26OY31gM90Otu070Oee_W8I2iCOWjKNhWnpXU-GHU0r065vcfvd3jtaVCT_yyjwRZi1obcPhk172h7RrBZUSyF-rCDenXtcnvW2YlWnnhFfYOA6g4tknYA4wRZubUWqSEIhyihaVMRhp3v9_tUOsZ_VtpdhQcuKW5h4EPXFN6WDTZzYjB0Kle77VoGgYjvc5mtOXPCuJ7XAUx0fjTWpXywgScD3T0KPJO5-w7Lr0-NDf0Swy2akezP3BhLcsPFMZbPaXwZ6Yhe45zd0f--GcPUkiUWNHb7HA0kClAqeXrJIj_VXuyLHqKGzm1xuS0mK5W62lndJAuoBYgfdzUt4RysvR0mKDrr9ohU9KsLdc0VN7IDeh5KLC6boM7_9d2rDB94ItZPTRqb7qevd08nzp0yhnGdrrMg2xEWhVUF1GC-puZTlJE8jsSTIY43zAS-EcB9g9ssRRnGAl-Mpl7AnWjgpls-EG_v9ZNnuz-06rDAPw48PnCEcpQD-8fwq1fFqrKs45mAE1frhOQNNVDmWeAT90jLVs_zb1F6kpQLBX3nQQw4XUNzCT5tUUxFCJbI0I2dzSdtI7PDGhzKdPVGLRwoKLOt8ieEK_OFf8ENkl73lU4Z5P7uk616rA3Aq_LoQBUSP8ucOTwAqNBPmLvsednzN2jQRalUu4fFfL59JcNAKC7ax6XUnZboUjkEPZr_MDfCv4P6C-23jdEnD9t2BJ047rEBsLNsdcrLxIv7iTz9t2nELYfKUpsDjbfJcsKy5t15fzRCeVUuksspKooxfMLKZfmo5fhXp7tpgBYXn5lNO2RTxABj63c2U4cPIEb4Gjl4FxlJA-z4Qr_nOeSMDxfXJy1kNUczIgSkGY_1meWk-99Iut2upq8szJ-miji_uv-cVEvDceXJbGPa2_F2HiXU-dVWK5VhPQJpkeuQa03jzQGRdc27NPWbG5Hw1_jqKWavuB4A2rb_bFnlznD52gwDDR2zyNX2aXw22onqyHHoTk0nMo7BNmCMS5Mnl9HjwhOecYti2Uqrc5hKHC3SHVOwwlinMNyq7caTHD8YhuUa5-r42Bxe5OVDMUKTwVYwajF1s3JWed9QYiqNrxAHgIdQD8DuZK7xnPZF6UJpku5dJuv4BW9mxdb0XaOfkMf7aDSGs3w-pMh6I7faygfeVZrzuQcO6K2rr3sp1U5ifmVWx7a3QYiq9j5tp5A4ns61h2Zmey2IpGZDIzc1GYIU-8oj5S65PMcvEeOx7Y6DNqx4-qKFddULQyTDzX_O7ub4-7ProXinp1RkfBkkGodQk18or8hXOFcAhYN32tD6hVmiNbfvGrSf69bdKmWJ5O8ZmYVrLJcp-4N9rB7uZPTDq9w0BxYLVIwPrmVBcrz5N6oXEuapyhuD4D9msKZ0FgsPhj4IhkDpZ6esVfcBPJVpqBlT3cK26YZh2eFPFqcxVjiodHn1Mf_-omzsJ0yV6uSledB7GJNwVhBwRRv4vmQ9Zr3tcTCnWVGACIViMViX9azmdQOf6kdMZh6ERinD0PDFDFrWAgOrEuUWyS4IwlBUQSL-rXRCKRV5BM6Y8p_c2LXuCwufi1LcECam75lleoMRvtQnUeqhpKtP8ur7XncKrwGru8wdu3-Nz1qD1UL6C8VYraYQ4cXohgAaTHfwQ03ZBjY4oQXsuxB4_VtKpUJ6R4YJG7NWbPplML3ZkW0UJf1Z6XLNmZw0f1awl7hKWopczLIx9HzKF_mi3kWvZRhiG8wumVDS35EP6YiLz9TVp_sbzfYRDPeunL6E6FdgOCmzn8fDGeSNKJq_g3-bdyVs9KCw2z6FEsZqyIY0-jm8FVqS9A7CHoy5crfx2ffwVvA14nK8Wclrqfe_y93s1uP7_otuYdI2G0y9ITZeF-poS-GWQEpeS3dh_SweG2tTeEtYFylSW0Im0RZVfyH8BG54I11ku9gfavItQGf-c8MZiiMNNF8BLgNa5p3BOWSDYyYx0xrj1j-OvvEtJjnlNujNS6uM9UmrYyiX5nJcArf36mtZFJJWQujJTRKEIszYyJVGlC1NSH9nsJH2DKhPjOPdZl25YeFs0-0qeibDrQy5Su2xGUqGMIaiL5jMuSCOu0rsnvls2Mrww60fjnBUzKs4HjlLsUwqr6osTOUlsRpL5lauMkFDOSoxkh7BJ9qjBMEZTh3tYIn0lrpqGs80eN0i1YraG8x7NAtcE7XOVlgP4G0qtodK1CDC-zzd4lm0FmCk2Gf42dAnuDqBbwk9TYKVXNfhC4KLnOZcSmTsC64Avh_1FznY5FoJtojywDbTqbjUg2cCKsT-scGNHiFqqNTID64aO2IP812iSUPEZMM9GvDuFOIxuC0NvWIB--7rH7WShSXZbx5f_LVx-PHkHo7TaRzN8FjxzV4P6LBNnuoTverL0_90aybDZ4IPmM6c6vQ7bTd8cyrm0dMal3PVPBgeaMQVWiRlVTkXrIWbZ0uwprgnTawhVa7uI_hJmuB5jXeUc1fgYqZUEAeLE3eNN_NWU75_1Q3cIvi5WCEtvuA8kry4uYAd4pJPgM3e4rF3XuI9tgMbp9kUb8-02gPw497Ul6PmkmZ8YNqA6sc2FRZUgtnzekMRa134hrw0hA62GnwxWxQBnWWlUjLGQFck6uMMQP8yJZaeMHoCwDCu5S3Ux33PwOXLWE3SLE2XLCaF2BzPGl0U4DNR24uqU0j_nSVIqALdaI_QtAPsfvj5BwjdOP5MQrETA0HOyl07EQnVzXnBFfIscLljWe0tThk68YqrHSE2rnqS5T552tloT83yFCTo0j_v8SryX1_4Vql-cejmbqyKKHoMpk_75_finBJYwEI705PpVws521ycieIznj0vZV5Sv0pxiQYS-ZRJJKGXMCJlbSrM50RFxRzqT8tUS29xszmgtXc-A0F8IvxFkQAPrZgEUuPOIm1zwBV4u3y-c7g4NcZVmk-g02KOX55vFgRwK4gOxGBYqcmjYf2scr-acxuoHzalqgFdIvIhA-UeaxlTlWMscF9YRsw6PdKoACki
+01-02 10:21:11.828  5579  5579 W app_process: type=1400 audit(0.0:205): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:11.828  5579  5579 I chatty  : uid=2000(shell) app_process identical 2 lines
+01-02 10:21:11.828  5579  5579 W app_process: type=1400 audit(0.0:208): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:11.886  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:11.886  4318  4630 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:11.905  5579  5579 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:11.906  5579  5579 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:11.908  5579  5579 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:11.909  5579  5579 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:11.910  2419  2500 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+01-02 10:21:11.911  2419  2500 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+01-02 10:21:11.911  2419  2500 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+01-02 10:21:11.915  5579  5579 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:11.918  5579  5579 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:11.923  5579  5579 D AndroidRuntime: Shutting down VM
+01-02 10:21:12.177   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(54)
+01-02 10:21:12.251   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(22)
+01-02 10:21:12.308   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(9)
+01-02 10:21:12.356  3266  3278 I pp.falak.playe: Background young concurrent copying GC freed 126470(3715KB) AllocSpace objects, 1(20KB) LOS objects, 2% free, 113MB/117MB, paused 16us total 441.093ms
+01-02 10:21:12.437   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(40)
+01-02 10:21:12.478  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:12.511  1049  1581 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-02 10:21:12.512  1049  1581 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:12.512  1049  1581 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:12.512  1049  1581 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:12.516  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <3:RUNNING:0%[0%]>.
+01-02 10:21:12.517  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:12.577  2419  2419 I chromium: [2419:2419:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+01-02 10:21:12.610   471  5026 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:12.898  3266  3278 I pp.falak.playe: Background concurrent copying GC freed 349887(12MB) AllocSpace objects, 2(88KB) LOS objects, 17% free, 115MB/139MB, paused 16us total 341.521ms
+01-02 10:21:13.037  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:13.063  1918  1987 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+01-02 10:21:13.063  1918  1987 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:13.063  1918  1987 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at qjo.v(PG:14)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at qhf.run(PG:5)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:13.063  1918  1987 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:13.244  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <3:RUNNING:100%[100%]>.
+01-02 10:21:13.245  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:13.260  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <3:SUCCEEDED>.
+01-02 10:21:13.262  4164  4164 I Finsky  : [2] DownloadServiceReceiver.c(4): DSR: Download completion broadcast received by main process
+01-02 10:21:13.262  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 3
+01-02 10:21:13.262  4164  4164 I Finsky  : [2] xqk.e(2): unregisterListener
+01-02 10:21:13.272  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <4:RUNNING:0%[0%]>.
+01-02 10:21:13.272  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:13.273  4318  4631 I Finsky:background: [288] ste.K(2): Reading task has started.
+01-02 10:21:13.273  4318  4631 I Finsky:background: [288] ste.E(22): Open stream from https://play.googleapis.com/download/by-token/download?token=AOTCm0QLQdDKx9fjGNFGRvhIfMkI694snnMmB4rBExqXIN4opxn2LI2S2-lCB7bZ7iXfBfFARlyALush4Uv_-Iec1c30OqIC9BQ44NaTfpSUT7dUUbSHnxcv4mEad2W3Hr5I8i1tZ8m-YtXEkkDof5-twWpUqk22OD5lNNsIMcC9z6SzzfL3-dXvrjuAWKVLUq69qmk96xavMAgZEP1q_gxNbkVewIVs3-vuzB8SXgoslsIi5_O8PD7F4Zi7Phz7-RRybSuJHcDr55AeV3qc0Pa9ts71qL8HJcNshsa9pAtA_7Z4COwtuDOwcV0v8uKDL-zO4aZkISmJ_4t_X_jW9KW2j_68tANiIMLLZRBnjx5ZXuZu8mBPpvMEvSrS2hMVnhQd6HIrPyF-ZUeS8MYMNeLtsP0&cpn=JS1XuN2q6LhV-gqg&isid=XPjUslj5SXur9lzYNl99Bg&isbg=1 [byteRangeStart=0-byteRangeStop=0]
+01-02 10:21:13.273  4318  4632 I Finsky:background: [289] ste.L(2): Writing task has started.
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.290  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.315  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.315  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:13.430  3266  3278 I pp.falak.playe: Background young concurrent copying GC freed 678250(19MB) AllocSpace objects, 0(0B) LOS objects, 10% free, 124MB/139MB, paused 14us total 104.041ms
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.466  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (greylist-max-q, reflection, denied)
+01-02 10:21:13.607  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (greylist-max-q,core-platform-api, reflection, denied)
+01-02 10:21:13.607  4318  4631 W ding:backgroun: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (greylist-max-q, reflection, denied)
+01-02 10:21:13.737  3266  3278 I pp.falak.playe: Background young concurrent copying GC freed 465666(13MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 132MB/139MB, paused 15us total 135.559ms
+01-02 10:21:13.754  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <4:RUNNING:0%[0%]>.
+01-02 10:21:13.755  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:13.799  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <4:RUNNING:100%[100%]>.
+01-02 10:21:13.800  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 2
+01-02 10:21:13.807  4318  5527 I Finsky:background: [308] jis.b(8): Broadcasting <4:SUCCEEDED>.
+01-02 10:21:13.809  4164  4164 I Finsky  : [2] DownloadServiceReceiver.c(4): DSR: Download completion broadcast received by main process
+01-02 10:21:13.809  4164  4164 I Finsky  : [2] ppd.f(9): SU: Received onStateUpdate with status: 3
+01-02 10:21:13.809  4164  4164 I Finsky  : [2] xqk.e(2): unregisterListener
+01-02 10:21:13.815  4318  5527 I Finsky:background: [308] jja.f(12): All invisible downloads are finished.
+01-02 10:21:13.815  4318  5527 I Finsky:background: [308] jlw.c(1): Stopping invisible download job
+01-02 10:21:13.817  4164  4164 I Finsky  : [2] pqb.o(197): SU: Self-update ready to be installed, waiting for market to close.
+01-02 10:21:13.817  4164  4164 I Finsky  : [2] kzl.run(4): SU: Self-update installation running.
+01-02 10:21:13.824  4318  4318 I Finsky:background: [2] pjq.run(27): Job 40-9998 is canceled while running
+01-02 10:21:13.824  4318  4318 I Finsky:background: [2] pkg.s(4): SCH: jobStopped: 40-9998. TimeElapsed: 3144ms. EventType: 2544
+01-02 10:21:13.830  4318  5532 I Finsky:background: [309] pku.apply(16): SCH: Canceling job 40-9998
+01-02 10:21:13.840  4318  4639 I Finsky:background: [291] pkd.a(2): SCH: no pending jobs to schedule.
+01-02 10:21:13.840  4318  5537 I Finsky:background: [310] plv.a(16): SCH: job service finished with id 10003.
+01-02 10:21:13.844  4318  4655 I Finsky:background: [298] pkd.a(2): SCH: no pending jobs to schedule.
+01-02 10:21:13.858  4318  4639 I Finsky:background: [291] pkd.a(2): SCH: no pending jobs to schedule.
+01-02 10:21:13.858  4318  5537 I Finsky:background: [310] plv.a(16): SCH: job service finished with id 10002.
+--------- beginning of system
+01-02 10:21:13.863   471  5026 I ActivityManager: Killing 1938:com.google.android.youtube.tv.recommendations/u0a60 (adj 975): empty #17
+01-02 10:21:13.867   471  1501 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10060 AdministratorUids: [] RequestorUid: 10060 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@43bd33)
+01-02 10:21:13.867   471  1411 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10060 AdministratorUids: [] RequestorUid: 10060 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@8ef48f0)
+01-02 10:21:13.867   471  1411 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10060 AdministratorUids: [] RequestorUid: 10060 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@fbb5e69)
+01-02 10:21:13.868   471   619 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10060 AdministratorUids: [] RequestorUid: 10060 RequestorPackageName: com.google.android.youtube.tv] ] (release request)
+01-02 10:21:13.868   471   619 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10060 AdministratorUids: [] RequestorUid: 10060 RequestorPackageName: com.google.android.youtube.tv] ] (release request)
+01-02 10:21:13.868   263   263 I Zygote  : Process 1938 exited due to signal 9 (Killed)
+01-02 10:21:13.911   471   510 I libprocessgroup: Successfully killed process cgroup uid 10060 pid 1938 in 43ms
+01-02 10:21:14.209  4164  4227 W aadg    : IOException thrown while closing Closeable.
+01-02 10:21:14.209  4164  4227 W aadg    : java.io.IOException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.writeCommandAndBlock(FileBridge.java:167)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.close(FileBridge.java:154)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at java.io.FilterOutputStream.close(FilterOutputStream.java:185)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at aadg.a(PG:1)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at pqm.b(PG:22)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at kdw.call(PG:6)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at aakq.a(Unknown Source:2)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at aaju.run(PG:3)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at aakr.run(Unknown Source:4)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at jdq.run(PG:8)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at java.lang.Thread.run(Thread.java:923)
+01-02 10:21:14.209  4164  4227 W aadg    : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.209  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+01-02 10:21:14.209  4164  4227 W aadg    : 	... 13 more
+01-02 10:21:14.228  4164  4227 W aadg    : IOException thrown while closing Closeable.
+01-02 10:21:14.228  4164  4227 W aadg    : java.io.IOException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.writeCommandAndBlock(FileBridge.java:167)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.close(FileBridge.java:154)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at java.io.FilterOutputStream.close(FilterOutputStream.java:185)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at aadg.a(PG:1)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at pqm.b(PG:22)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at kdw.call(PG:8)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at aakq.a(Unknown Source:2)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at aaju.run(PG:3)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at aakr.run(Unknown Source:4)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at jdq.run(PG:8)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at java.lang.Thread.run(Thread.java:923)
+01-02 10:21:14.228  4164  4227 W aadg    : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.228  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+01-02 10:21:14.228  4164  4227 W aadg    : 	... 13 more
+01-02 10:21:14.358  4164  4227 I chatty  : uid=10056(com.android.vending) identical 1 line
+01-02 10:21:14.361  4164  4227 W aadg    : IOException thrown while closing Closeable.
+01-02 10:21:14.361  4164  4227 W aadg    : java.io.IOException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:540)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.writeCommandAndBlock(FileBridge.java:167)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at android.os.FileBridge$FileBridgeOutputStream.close(FileBridge.java:154)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at java.io.FilterOutputStream.close(FilterOutputStream.java:185)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at aadg.a(PG:1)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at pqm.b(PG:22)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at kdw.call(PG:8)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at aakq.a(Unknown Source:2)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at aaju.run(PG:3)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at aakr.run(Unknown Source:4)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at jdq.run(PG:8)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at java.lang.Thread.run(Thread.java:923)
+01-02 10:21:14.361  4164  4227 W aadg    : Caused by: android.system.ErrnoException: write failed: EBADF (Bad file descriptor)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.Linux.writeBytes(Native Method)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.Linux.write(Linux.java:293)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:418)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.ForwardingOs.write(ForwardingOs.java:240)
+01-02 10:21:14.361  4164  4227 W aadg    : 	at libcore.io.IoBridge.write(IoBridge.java:535)
+01-02 10:21:14.361  4164  4227 W aadg    : 	... 13 more
+01-02 10:21:14.473  5664  5664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:14.478  5664  5664 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:14.478  5664  5664 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:14.478  5664  5664 I AndroidRuntime: Using default boot image
+01-02 10:21:14.478  5664  5664 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:14.478  5664  5664 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:14.478  5664  5664 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:14.498  4164  4189 I Finsky  : [263] jdq.run(13): Stats for Executor: BlockingExecutor jrf@7d0995[Running, pool size = 3, active threads = 0, queued tasks = 0, completed tasks = 75]
+01-02 10:21:14.544  4164  4189 I Finsky  : [263] jdq.run(13): Stats for Executor: LightweightExecutor jrf@c66aaaa[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 98]
+01-02 10:21:14.559  5664  5664 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:14.559  5664  5664 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:14.562  5664  5664 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:14.562  5664  5664 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:14.568  5664  5664 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:14.570  5664  5664 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:14.572  5664  5664 D AndroidRuntime: Shutting down VM
+01-02 10:21:14.578  5664  5681 W app_process: Thread attaching while runtime is shutting down: Binder:5664_1
+01-02 10:21:14.578  5664  5681 I AndroidRuntime: NOTE: attach of thread 'Binder:5664_1' failed
+01-02 10:21:14.476  5664  5664 W app_process: type=1400 audit(0.0:209): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:14.476  5664  5664 W app_process: type=1400 audit(0.0:210): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:14.646  4164  4164 I Finsky  : [2] suy.c(8): VerifyApps: Install-time verification requested for package com.android.vending, id = 2
+01-02 10:21:14.666  4164  4199 I Finsky  : [267] VerifyAppsInstallTask.ZL(3): VerifyApps: Anti-malware verification task started for package=com.android.vending
+01-02 10:21:14.666  4164  4199 I Finsky  : [267] VerifyAppsInstallTask.ZL(9): VerifyApps: Skipping verification because own installation
+01-02 10:21:14.666  4164  4199 I Finsky  : [267] VerifyAppsInstallTask.ZL(223): VerifyApps: Skipping anti malware verification (preconditions not met). package=com.android.vending
+01-02 10:21:14.674   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(6)
+01-02 10:21:14.677  4164  4164 I Finsky  : [2] VerifyInstallTask.k(2): VerifyApps: Returning package verification result id=2, result=ALLOW
+01-02 10:21:14.686   471   525 I PackageManager: Integrity check passed for file:///data/app/vmdl548276529.tmp
+01-02 10:21:14.694  4164  4164 I Finsky  : [2] VerifyInstallTask.ZK(7): VerifyApps: Verification complete: id=2, package_name=com.android.vending
+01-02 10:21:14.738  4164  4189 I Finsky  : [263] jdq.run(13): Stats for Executor: bgExecutor jrf@5e48c14[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 244]
+01-02 10:21:14.801   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(31)
+01-02 10:21:14.877   471   525 W PackageParsing: Unknown element under <application>: property at /data/app/vmdl548276529.tmp/base.apk Binary XML file line #712
+01-02 10:21:14.476  5664  5664 W app_process: type=1400 audit(0.0:211): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:15.025   471   525 W PackageParsing: Unknown element under <manifest>: uses-sdk at /data/app/vmdl548276529.tmp/base.apk Binary XML file line #0
+01-02 10:21:15.034  1049  1049 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:com.google.android.gms.phenotype.service.START cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:21:15.044  1049  1049 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:com.google.android.gms.clearcut.service.START cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+01-02 10:21:14.476  5664  5664 W app_process: type=1400 audit(0.0:212): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:15.066   308   421 D AudioFlinger: mixer(0xefc1c030) throttle end: throttle time(1)
+01-02 10:21:15.025   471   525 W PackageParsing: Unknown element under <manifest>: uses-sdk at /data/app/vmdl548276529.tmp/base.apk Binary XML file line #0
+01-02 10:21:15.078   471   508 I ActivityManager: Force stopping com.android.vending appid=10056 user=-1: installPackageLI
+01-02 10:21:15.078   471   508 I ActivityManager: Killing 4368:com.android.vending:instant_app_installer/u0a56 (adj 945): stop com.android.vending due to installPackageLI
+01-02 10:21:15.082   471   508 I ActivityManager: Killing 4164:com.android.vending/u0a56 (adj 905): stop com.android.vending due to installPackageLI
+01-02 10:21:15.083  4318  4318 I Finsky:background: [2] lqz.onDestroy(8): IPC-SERVER: Stopping gRPC host service...
+01-02 10:21:15.083   471   508 I ActivityManager: Killing 4318:com.android.vending:background/u0a56 (adj 0): stop com.android.vending due to installPackageLI
+01-02 10:21:15.083   471   508 I ActivityManager: Killing 4671:com.android.vending:quick_launch/u0a56 (adj 925): stop com.android.vending due to installPackageLI
+01-02 10:21:15.087   471  1501 W ActivityManager: Service done with onDestroy, but not inDestroying: ServiceRecord{135f666 u0 com.android.vending/com.google.android.finsky.ipcservers.background.BackgroundGrpcServerAndroidService}, app=ProcessRecord{379524f 0:com.android.vending:background/u0a56}
+01-02 10:21:15.089  1049  1049 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-02 10:21:15.089   471   525 I PackageManager: Update system package com.android.vending code path from /data/app/~~oiO4vNzWH2x4_aDbhvyquA==/com.android.vending-FrL8BwZKHWMUtGQc_J2kcg== to /data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==; Retain data and using new
+01-02 10:21:15.089   471   525 I PackageManager: Update system package com.android.vending resource path from /data/app/~~oiO4vNzWH2x4_aDbhvyquA==/com.android.vending-FrL8BwZKHWMUtGQc_J2kcg== to /data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==; Retain data and using new
+01-02 10:21:15.091   471   525 D CompatibilityChangeReporter: Compat change id reported: 135549675; UID 10056; state: ENABLED
+01-02 10:21:15.091   471   525 I PackageManager: Removing permission com.android.vending.setup.PLAY_PROGRESS_BIND that used to be declared by com.android.vending
+01-02 10:21:15.092   471   525 I PackageManager: Removing permission com.android.vending.p2p.APP_INSTALL_API that used to be declared by com.android.vending
+01-02 10:21:15.092   263   263 I Zygote  : Process 4368 exited due to signal 9 (Killed)
+01-02 10:21:15.092   263  5030 I Zygote  : Process 4318 exited due to signal 9 (Killed)
+01-02 10:21:15.092   263  5030 I Zygote  : Process 4671 exited due to signal 9 (Killed)
+01-02 10:21:15.092   471  1137 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10056 AdministratorUids: [] RequestorUid: 10056 RequestorPackageName: com.android.vending] ], android.os.BinderProxy@88d3c49)
+01-02 10:21:15.093   471   619 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10056 AdministratorUids: [] RequestorUid: 10056 RequestorPackageName: com.android.vending] ] (release request)
+01-02 10:21:15.093   471   525 I PackageManager: Permission ownership changed. Updating all permissions.
+01-02 10:21:15.096   263   263 I Zygote  : Process 4164 exited due to signal 9 (Killed)
+01-02 10:21:15.126   471   510 I libprocessgroup: Successfully killed process cgroup uid 10056 pid 4368 in 44ms
+01-02 10:21:15.126   471   510 I libprocessgroup: Successfully killed process cgroup uid 10056 pid 4164 in 0ms
+01-02 10:21:15.126   471   510 I libprocessgroup: Successfully killed process cgroup uid 10056 pid 4318 in 0ms
+01-02 10:21:15.126   471   510 I libprocessgroup: Successfully killed process cgroup uid 10056 pid 4671 in 0ms
+01-02 10:21:15.422  5697  5697 W profman : profman took 251.556ms
+01-02 10:21:15.429   471   525 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==/base.apk pkg=com.android.vending isa=x86 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==/oat classLoaderContext=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]}
+01-02 10:21:15.430   378   378 V installd: DexInv: --- BEGIN '/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==/base.apk' ---
+01-02 10:21:15.446  5705  5705 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:15.446  5705  5705 W dex2oat32: Mismatch between dex2oat instruction set features to use (ISA: X86 Feature string: -ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) and those from CPP defines (ISA: X86 Feature string: ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) for the command line:
+01-02 10:21:15.446  5705  5705 W dex2oat32: /apex/com.android.art/bin/dex2oat32 --zip-fd=7 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=9 --oat-fd=8 --oat-location=/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xbootclasspath:/apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar --runtime-arg -Xms64m --runtime-arg -Xmx512m --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --swap-fd=10 --app-image-fd=12 --image-format=lz4 --profile-file-fd=11 --classpath-dir=/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA== --class-loader-context=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]} --generate-mini-debug-info --compact-dex-level=none --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --dm-fd=13 --compilation-reason=install-dm
+01-02 10:21:15.456  5705  5705 I dex2oat32: No primary.vdex file in DexMetadata archive. Not doing fast verification.
+01-02 10:21:15.456  5705  5705 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --profile-file-fd=11 --classpath-dir=/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA== --class-loader-context=PCL[]{PCL[/system/framework/org.apache.http.legacy.jar]#PCL[/vendor/framework/androidx.window.sidecar.jar]} --generate-mini-debug-info --compact-dex-level=none --dm-fd=13 --compilation-reason=install-dm
+01-02 10:21:15.457  5705  5705 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+01-02 10:21:15.457  3266  3278 I pp.falak.playe: Background concurrent copying GC freed 1155311(35MB) AllocSpace objects, 0(0B) LOS objects, 17% free, 111MB/135MB, paused 22us total 341.372ms
+01-02 10:21:17.099  5747  5747 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:17.101  5747  5747 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:17.101  5747  5747 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:17.101  5747  5747 I AndroidRuntime: Using default boot image
+01-02 10:21:17.101  5747  5747 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:17.101  5747  5747 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:17.101  5747  5747 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:17.096  5747  5747 W app_process: type=1400 audit(0.0:213): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:17.096  5747  5747 W app_process: type=1400 audit(0.0:214): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:17.150  5747  5747 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:17.150  5747  5747 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:17.152  5747  5747 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:17.153  5747  5747 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:17.159  5747  5747 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:17.161  5747  5747 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:17.096  5747  5747 W app_process: type=1400 audit(0.0:215): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:17.096  5747  5747 W app_process: type=1400 audit(0.0:216): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:17.174  5747  5747 D AndroidRuntime: Shutting down VM
+01-02 10:21:17.186  3266  5764 D HostConnection: HostConnection::get() New Host Connection established 0xea76e680, tid 5764
+01-02 10:21:17.190  3266  5764 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 10:21:17.192  3266  5764 D EGL_emulation: eglCreateContext: 0xea775920: maj 3 min 0 rcv 3
+01-02 10:21:17.194  3266  5764 D EGL_emulation: eglMakeCurrent: 0xea775920: ver 3 0 (tinfo 0xae7c4c70) (first time)
+01-02 10:21:17.204  3266  5764 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+01-02 10:21:17.204  3266  5764 E EGL_emulation: tid 5764: eglQueryContext(2019): error 0x3004 (EGL_BAD_ATTRIBUTE)
+01-02 10:21:17.205  3266  5483 D SurfaceUtils: connecting to surface 0xe504e2c8, reason connectToSurface
+01-02 10:21:17.205  3266  5483 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 3344390
+01-02 10:21:17.205  3266  5483 D SurfaceUtils: disconnecting from surface 0xe504e2c8, reason connectToSurface(reconnect)
+01-02 10:21:17.205  3266  5483 D SurfaceUtils: connecting to surface 0xe504e2c8, reason connectToSurface(reconnect)
+01-02 10:21:17.205  3266  5483 D SurfaceUtils: disconnecting from surface 0xe504fbf8, reason disconnectFromSurface
+01-02 10:21:17.212  3266  5483 D SurfaceUtils: disconnecting from surface 0xe504e2c8, reason disconnectFromSurface
+01-02 10:21:17.258   308   417 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+01-02 10:21:17.258   308   417 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+01-02 10:21:17.259   471  1423 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:17.550  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:17.561  1049  1581 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-02 10:21:17.561  1049  1581 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:17.561  1049  1581 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:17.561  1049  1581 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:18.089  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:18.098  1918  1987 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+01-02 10:21:18.098  1918  1987 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:18.098  1918  1987 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at qjo.v(PG:14)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at qhf.run(PG:5)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:18.098  1918  1987 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:18.536  5705  5705 W dex2oat32: Accessing hidden method Landroid/view/ScrollCaptureTarget;-><init>(Landroid/view/View;Landroid/graphics/Rect;Landroid/graphics/Point;Landroid/view/ScrollCaptureCallback;)V (blacklist, linking, denied)
+01-02 10:21:19.227  2419  2481 I chromium: [2419:2481:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+01-02 10:21:19.228  2419  2419 W chromium: [2419:2419:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+01-02 10:21:19.228  2419  2419 I chromium: [2419:2419:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+01-02 10:21:19.228  2419  2419 I chromium: [2419:2419:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+01-02 10:21:19.228  2419  2419 E chromium: [2419:2419:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-02 10:21:19.228  2419  2419 E chromium: [2419:2419:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-02 10:21:19.228  2419  2419 I chromium: [2419:2419:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+01-02 10:21:19.279  2419  2419 E chromium: [2419:2419:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 88ae5e74-0028-4deb-85db-a83ce7cc05a1 - 
+01-02 10:21:19.279  2419  2419 I chromium: [2419:2419:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+01-02 10:21:19.279  2419  2481 E chromium: [2419:2481:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-02 10:21:19.711  5705  5705 W dex2oat32: Verification of android.view.ViewGroup ej.d(android.view.View, android.view.View) took 155.264ms (283.39 bytecodes/s) (1688B approximate peak alloc)
+01-02 10:21:19.836  5768  5768 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:19.840  5705  5766 W dex2oat32: Verification of void fms.<init>(auvi, fmy, android.view.View, fhc, fmx, java.util.UUID, boolean, fmt) took 132.250ms (2654.06 bytecodes/s) (7336B approximate peak alloc)
+01-02 10:21:19.846  5705  5705 W dex2oat32: Verification of void fop.d(foe) took 132.530ms (5628.91 bytecodes/s) (8624B approximate peak alloc)
+01-02 10:21:19.892  5768  5768 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:19.892  5768  5768 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:19.892  5768  5768 I AndroidRuntime: Using default boot image
+01-02 10:21:19.892  5768  5768 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:19.892  5768  5768 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:19.892  5768  5768 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:19.832  5768  5768 W app_process: type=1400 audit(0.0:217): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:19.998  5705  5766 W dex2oat32: Verification of fxf fyq.ey(android.view.View, fxf) took 112.930ms (4675.44 bytecodes/s) (8872B approximate peak alloc)
+01-02 10:21:20.006  5768  5768 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:20.006  5768  5768 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:19.888  5768  5768 W app_process: type=1400 audit(0.0:218): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:20.035  5768  5768 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:20.042  5768  5768 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:20.053  5768  5768 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:20.060  5768  5768 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:19.888  5768  5768 W app_process: type=1400 audit(0.0:219): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:19.888  5768  5768 W app_process: type=1400 audit(0.0:220): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:20.222  5768  5768 D AndroidRuntime: Shutting down VM
+01-02 10:21:20.222   471  1423 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:20.358  5705  5766 W dex2oat32: Verification of java.lang.Object iad.b(java.lang.Object) took 100.796ms (16508.51 bytecodes/s) (32848B approximate peak alloc)
+01-02 10:21:20.482  5705  5705 W dex2oat32: Verification of java.lang.Object ibr.a(java.lang.Object) took 220.823ms (2381.99 bytecodes/s) (11144B approximate peak alloc)
+01-02 10:21:21.115  5705  5766 W dex2oat32: Accessing hidden method Landroid/app/job/JobParameters;->getStopReason()I (greylist-max-o, linking, denied)
+01-02 10:21:21.116  5705  5766 W dex2oat32: Accessing hidden method Landroid/view/ScrollCaptureSession;->getSurface()Landroid/view/Surface; (blacklist, linking, denied)
+01-02 10:21:21.117  5705  5766 W dex2oat32: Accessing hidden method Landroid/graphics/Canvas;->drawPatch(Landroid/graphics/NinePatch;Landroid/graphics/Rect;Landroid/graphics/Paint;)V (greylist-max-o, linking, denied)
+01-02 10:21:21.117  5705  5766 W dex2oat32: Accessing hidden method Landroid/graphics/Canvas;->drawPatch(Landroid/graphics/NinePatch;Landroid/graphics/RectF;Landroid/graphics/Paint;)V (greylist-max-o, linking, denied)
+01-02 10:21:21.117  5705  5766 W dex2oat32: Accessing hidden method Landroid/view/ScrollCaptureTarget;->setScrollBounds(Landroid/graphics/Rect;)V (blacklist, linking, denied)
+01-02 10:21:21.117  5705  5766 W dex2oat32: Accessing hidden method Landroid/os/UserManager;->isHeadlessSystemUserMode()Z (blacklist, linking, denied)
+01-02 10:21:21.117  5705  5766 W dex2oat32: Accessing hidden method Landroid/content/Context;->isUiContext()Z (blacklist, linking, denied)
+01-02 10:21:21.180  5705  5766 W dex2oat32: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->setExtraRenderingInfo(Landroid/view/accessibility/AccessibilityNodeInfo$ExtraRenderingInfo;)V (blacklist, linking, denied)
+01-02 10:21:22.105  5705  5705 W dex2oat32: Compilation of afhs afjz.b() took 114.568ms
+01-02 10:21:22.110  1116  1116 D RetryBindingHandler: Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+01-02 10:21:22.111  2419  2419 E cr_LocalGrpcAuthService: Calling package not allowed.
+01-02 10:21:22.111  1116  1116 E LocalGrpcAuthClientImpl: invalid message
+01-02 10:21:22.111  1116  1116 D RetryBindingHandler: retry get auth info
+01-02 10:21:22.111  1116  1116 D RetryBindingHandler: send message in 64000 ms
+01-02 10:21:22.111  1116  1116 E cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback: the port or token cannot be retrieved from local grpc client
+01-02 10:21:22.259  5705  5766 W dex2oat32: Compilation of boolean afrs.n(android.support.v7.widget.RecyclerView) took 117.265ms
+01-02 10:21:22.384  5705  5766 W dex2oat32: Compilation of void afrs.g() took 123.187ms
+01-02 10:21:22.824  5782  5782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:22.843  5782  5782 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:22.843  5782  5782 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:22.843  5782  5782 I AndroidRuntime: Using default boot image
+01-02 10:21:22.843  5782  5782 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:22.843  5782  5782 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:22.843  5782  5782 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:22.856  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:22.861  5705  5766 W dex2oat32: Compilation of boolean aiiz.addAll(java.util.Collection) took 102.676ms
+01-02 10:21:23.048  1049  1581 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-02 10:21:23.049  1049  1581 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:23.049  1049  1581 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:23.049  1049  1581 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:23.055  5782  5782 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:23.055  5782  5782 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:23.057  5782  5782 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:23.058  5782  5782 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:23.069  5782  5782 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:23.076  5782  5782 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:23.078  5705  5705 W dex2oat32: Compilation of java.lang.Object aij.b(afz, aft, long, auvt, auua) took 251.257ms
+01-02 10:21:22.824  5782  5782 W app_process: type=1400 audit(0.0:221): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:22.836  5782  5782 W app_process: type=1400 audit(0.0:222): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:23.139  5029  5417 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:22.836  5782  5782 W app_process: type=1400 audit(0.0:223): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:22.836  5782  5782 W app_process: type=1400 audit(0.0:224): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:23.211  5782  5782 D AndroidRuntime: Shutting down VM
+01-02 10:21:23.292  1918  1987 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+01-02 10:21:23.292  1918  1987 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:23.292  1918  1987 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at qjo.v(PG:14)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at qhf.run(PG:5)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:23.292  1918  1987 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:24.539  5705  5705 W dex2oat32: Compilation of void pzl.run() took 129.119ms
+01-02 10:21:24.904  5705  5766 W dex2oat32: Compilation of java.lang.Object rxc.a() took 148.002ms
+01-02 10:21:25.038  5705  5705 W dex2oat32: Compilation of void rwz.a(rwp, dhx, coh, int) took 287.555ms
+01-02 10:21:25.350  5705  5705 W dex2oat32: Compilation of void tip.a(com.google.android.libraries.onegoogle.accountmenu.SelectedAccountDisc, jyw, boolean) took 172.315ms
+01-02 10:21:25.429  5705  5766 W dex2oat32: Compilation of tln tlz.z(java.lang.String, boolean, boolean) took 104.633ms
+01-02 10:21:25.984  5705  5705 W dex2oat32: Compilation of java.lang.Object vlp.apply(java.lang.Object) took 178.287ms
+01-02 10:21:25.995  5705  5766 W dex2oat32: Compilation of vlh vld.a() took 266.342ms
+01-02 10:21:26.026  5796  5796 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 10:21:26.050  5796  5796 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 10:21:26.050  5796  5796 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 10:21:26.050  5796  5796 I AndroidRuntime: Using default boot image
+01-02 10:21:26.050  5796  5796 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 10:21:26.050  5796  5796 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:21:26.050  5796  5796 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 10:21:26.138  5705  5766 W dex2oat32: Compilation of ajgq vpz.d(boolean) took 133.565ms
+01-02 10:21:26.244  5705  5705 W dex2oat32: Compilation of int vzh.b(wau) took 224.001ms
+01-02 10:21:26.276  5796  5796 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 10:21:26.276  5796  5796 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 10:21:26.280  5796  5796 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-02 10:21:26.280  5796  5796 I app_process: The ClassLoaderContext is a special shared library.
+01-02 10:21:26.289  5796  5796 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 10:21:26.291  5796  5796 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 10:21:26.024  5796  5796 W app_process: type=1400 audit(0.0:225): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:26.048  5796  5796 I chatty  : uid=2000(shell) app_process identical 2 lines
+01-02 10:21:26.048  5796  5796 W app_process: type=1400 audit(0.0:228): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=164 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 10:21:26.429  5796  5796 D AndroidRuntime: Shutting down VM
+01-02 10:21:27.534  5705  5705 I dex2oat32: Explicit concurrent copying GC freed 225755(29MB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3380KB/6761KB, paused 10us total 9.764ms
+01-02 10:21:28.153  5029  5315 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:28.183  1049  1581 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-02 10:21:28.183  1049  1581 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:28.183  1049  1581 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:28.183  1049  1581 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:28.350  5029  5315 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-02 10:21:28.401  1918  1987 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 556)
+01-02 10:21:28.401  1918  1987 W GmsClient: IGmsServiceBroker.getService failed
+01-02 10:21:28.401  1918  1987 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at qjo.v(PG:14)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at qhf.run(PG:5)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-02 10:21:28.401  1918  1987 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-02 10:21:29.974  3266  3266 I FalakHot: == classic-groups-preview: main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+01-02 10:21:29.974  3266  3266 I FalakHot:   8 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:21:29.974  3266  3266 I FalakHot:   1 × Reference.get:104  <-  (not the app's code)
+01-02 10:21:29.974  3266  3266 I FalakHot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+01-02 10:21:29.974  3266  3266 I FalakHot:   1 × Reference.getReferent:-2  <-  (not the app's code)
+01-02 10:21:29.975  5813  5815 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 10:21:31.075  5705  5705 I dex2oat32: dex2oat took 15.630s (11.945s cpu) (threads: 2) arena alloc=7416KB (7594152B) java alloc=3396KB (3478480B) native alloc=62MB (65114080B) free=33MB (35415328B)
+01-02 10:21:31.231   378   378 V installd: DexInv: --- END '/data/app/~~oTnZBIjPT-lBxdmUZqjreQ==/com.android.vending-RlBAGJKmOWER-qNwJNVnGA==/base.apk' (success) ---
+01-02 10:21:31.253   378   378 E installd: Couldn't opendir /data/app/vmdl548276529.tmp: No such file or directory
+01-02 10:21:31.253   378   378 E installd: Failed to delete /data/app/vmdl548276529.tmp: No such file or directory

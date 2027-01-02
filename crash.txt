@@ -1,0 +1,9 @@
+[10:47:23] crash check (tv, Android 11)
+[10:47:31] app running as pid ; sending it SIGABRT
+[10:47:37] after the signal:  (was )
+[10:47:37] !! the app was not stopped: this check says nothing
+[10:47:37] crash part of the system log: 0 lines, 0 from the crash dump
+[10:47:47] crash report on the next start (2 lines):
+--------- beginning of system
+--------- beginning of main
+[10:47:47] RESULT: !! the report has no crash details
