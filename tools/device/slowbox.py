@@ -61,7 +61,7 @@ sh("settings put secure immersive_mode_confirmations confirmed")
 for look in (("classic", "glass", "cinema", "grid") if TV else ("glass", "cinema", "classic")):
     sh("am force-stop " + PKG)
     sh("am start -n %s/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --ez tidy true --ez slowdecoder true --es look %s" % (PKG, look))
-    time.sleep(25)
+    time.sleep(70)  # (238,000 items)
     step(look, "home, at rest", lambda: time.sleep(10))
     step(look, "a channel opened", lambda: play(61), 8)
     step(look, "zapping 5 times", lambda: key("KEYCODE_CHANNEL_UP", 5, 5))
@@ -69,6 +69,9 @@ for look in (("classic", "glass", "cinema", "grid") if TV else ("glass", "cinema
     step(look, "Back to the lists", lambda: key("KEYCODE_BACK", 1, 5))
     shot(look + "-back")
     step(look, "the channel again, Back, 3 times", lambda: [(play(62 + i), time.sleep(7), key("KEYCODE_BACK", 1, 4)) for i in range(3)])
+    step(look, "a channel that is refused", lambda: play(57), 25)
+    shot(look + "-refused")
+    key("KEYCODE_BACK", 1, 4)
     step(look, "Live TV opens", lambda: sh("am start -n %s/.ui.MainActivity --es app.falak.player.SHORTCUT LIVE" % PKG), 6)
     shot(look + "-live")
     if TV:

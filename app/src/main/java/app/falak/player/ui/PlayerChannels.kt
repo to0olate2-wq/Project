@@ -9,12 +9,17 @@ import android.text.style.StyleSpan
 import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import app.falak.player.data.mine
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.repo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 /** Groups for the browser: favourites first, then the playlist's visible groups of the same kind. */
@@ -219,15 +224,16 @@ internal fun PlayerActivity.recallPrevious() {
 
 /**
  * A live channel that won't play: try the same channel listed elsewhere in the playlist (another
- * group or quality): same quality first, then lower, then higher. Returns false when there is
- * nothing left to try.
+ * group or quality): same quality first, then lower, then higher ([app.falak.player.data.OtherCopies]). Returns false when
+ * there is nothing left to try; [none] is called instead when that only turns out after looking (off the main thread).
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.tryBackup(ch: Channel): Boolean {
+internal fun PlayerActivity.tryBackup(ch: Channel, none: () -> Unit): Boolean {
     if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) return false
     if (backupOf != ch.id) {
         backupOf = ch.id
         backupTried.clear()
+        backupFound = null
     }
     if (backupTried.size >= 4) return false
     // Tidy channel list merged other versions of it: those first.
@@ -239,21 +245,21 @@ internal fun PlayerActivity.tryBackup(ch: Channel): Boolean {
         handler.post { playCurrent(showInfo = false, overrideUrl = v.url) }
         return true
     }
-    val excluded = repo.excludedGroups
-    val key = app.falak.player.data.sameChannelKey(ch)
-    val rank = app.falak.player.data.qualityRank(ch)
-    val alt = repo.currentIndex.live.asSequence()
-        .filter { it.id != ch.id && it.url != ch.url && it.url !in backupTried && it.group !in excluded }
-        .filter { app.falak.player.data.sameChannelKey(it) == key }
-        .sortedBy { c ->
-            val r = app.falak.player.data.qualityRank(c)
-            when {
-                r == rank -> 0
-                r < rank -> 10 + (rank - r)
-                else -> 20 + (r - rank)
-            }
+    val found = backupFound
+    if (found == null) {
+        showMessage("${ch.name} isn't playing\nLooking for it elsewhere in your playlist…")
+        val live = repo.currentIndex.live
+        val excluded = repo.excludedGroups
+        backupJob?.cancel()
+        backupJob = lifecycleScope.launch {
+            val copies = withContext(Dispatchers.Default) { app.falak.player.data.OtherCopies.find(ch, live, excluded) { !isActive } }
+            if (queue.getOrNull(index)?.id != ch.id || !onScreen) return@launch
+            backupFound = copies
+            if (!tryBackup(ch, none)) none()
         }
-        .firstOrNull() ?: return false
+        return true
+    }
+    val alt = found.firstOrNull { it.url != currentUrl && it.url !in backupTried } ?: return false
     backupTried += alt.url
     FreezeWatch.note("backup stream for a channel that failed")
     showMessage("${ch.name} isn't playing\nTrying it from ${alt.group}…")

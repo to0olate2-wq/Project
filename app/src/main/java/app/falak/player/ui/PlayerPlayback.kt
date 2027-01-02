@@ -340,6 +340,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     foundSubOn = false
     wasReady = false
     ranOutAt = 0L
+    backupJob?.cancel()
     stalls.clear()
     failedUrl = null
     twoButton.visibility = if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && dual == null) View.VISIBLE else View.GONE

@@ -29,6 +29,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -318,7 +320,10 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf(nameWords(ch.name).joinToString(" ")) }
     val country = remember(ch) { countryOf(ch.name, ch.group) }
     // Normalised once; filtering then stays quick on thousands of guide channels.
-    val prepared = remember(all) { all.map { it to normName(it.name) } }
+    // (12.6) Off the main thread: with several guides that is tens of thousands of names, and the window opened seconds late.
+    val prepared by produceState(emptyList<Pair<GuideChannel, String>>(), all) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { all.map { ensureActive(); it to normName(it.name) } }
+    }
     val matches = remember(prepared, query) {
         val q = normName(query)
         val ql = query.trim().lowercase()
@@ -367,7 +372,7 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     LazyColumn(Modifier.heightIn(max = 320.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
                         if (matches.isEmpty()) {
-                            item { Text("No guide channel matches “$query”.", color = Faint, modifier = Modifier.padding(8.dp)) }
+                            item { Text(if (prepared.isEmpty()) "Looking…" else "No guide channel matches “$query”.", color = Faint, modifier = Modifier.padding(8.dp)) }
                         }
                         items(matches, key = { it.source + "|" + it.id }) { g ->
                             val shape = RoundedCornerShape(8.dp)

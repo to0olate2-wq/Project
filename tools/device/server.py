@@ -352,6 +352,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/(live|movie|series)/u/p/(\d+)\.(\w+)$", path)
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
+            # (12.6) REFUSE=1: two channels the provider won't give (the app then looks for the same one elsewhere).
+            if kind == "live" and os.environ.get("REFUSE") and sid in (57, 58):
+                return self.send_error(401)
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live" and os.environ.get("PACE"):

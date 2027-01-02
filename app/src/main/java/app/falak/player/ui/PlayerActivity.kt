@@ -301,6 +301,8 @@ class PlayerActivity : ComponentActivity() {
     /** A channel that wouldn't play, and the copies of it already tried (see [tryBackup]). */
     internal var backupOf: String? = null
     internal val backupTried = HashSet<String>()
+    internal var backupFound: List<Channel>? = null
+    internal var backupJob: kotlinx.coroutines.Job? = null
 
     // In-player channel & group browser
     internal var browserOpen by mutableStateOf(false)
@@ -1488,7 +1490,11 @@ class PlayerActivity : ComponentActivity() {
                 return
             }
             // Same channel listed elsewhere in the playlist (another group or quality)?
-            if (tryBackup(ch)) return
+            if (!tryBackup(ch) { cantPlay(ch, error) }) cantPlay(ch, error)
+        }
+
+        /** Nothing is left to try for [ch]. */
+        private fun cantPlay(ch: Channel, error: PlaybackException) {
             serviceFailed(ch)
             // Nothing more is tried: the message says so, without the dots going on behind it.
             hideLoading()
