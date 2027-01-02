@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.GridStepsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T10:29:24" hostname="runnervmdxvd2" time="0.003">
+  <properties/>
+  <testcase name="theEnds" classname="app.falak.player.ui.GridStepsTest" time="0.002"/>
+  <testcase name="theSameColumn" classname="app.falak.player.ui.GridStepsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

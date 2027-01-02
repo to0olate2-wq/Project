@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.WindowGlassTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T10:30:28" hostname="runnervmdxvd2" time="0.06">
+  <properties/>
+  <testcase name="calmAtFirstAndClearerWhenPicked" classname="app.falak.player.ui.WindowGlassTest" time="0.047"/>
+  <testcase name="wordsReadOverTheBrightestPicture" classname="app.falak.player.ui.WindowGlassTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
