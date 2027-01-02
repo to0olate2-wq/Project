@@ -1546,6 +1546,7 @@ class PlayerActivity : ComponentActivity() {
             if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && online()) repo.noteLiveFailed(ch)
             val what = if (ch.kind == Kind.LIVE) "channel" else "video"
             val refused = Refusal.code(error)
+            FreezeWatch.note("can't play: " + (refused?.let { "refused ($it)" } ?: error.errorCodeName))
             val hint = if (engine != Engine.VLC) "\nTry Player → VLC" else ""
             showMessage(
                 if (refused != null) "Can't play this $what right now\n" + Refusal.words(refused)
