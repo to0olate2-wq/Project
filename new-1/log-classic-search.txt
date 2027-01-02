@@ -1,0 +1,226 @@
+--------- beginning of system
+01-02 10:24:38.541   518   992 D ActivityManager: freezer override set to true
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1108 com.android.bluetooth for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1424 com.android.carrierconfig for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 2379 com.android.localtransport for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1971 com.android.carrierdefaultapp for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1678 com.android.printspooler for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1773 com.google.android.googlesdksetup for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 1317 com.android.cellbroadcastreceiver for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 3373 com.google.android.onetimeinitializer for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 3215 com.google.android.webview:webview_service for 19
+01-02 10:24:38.541   518   992 D ActivityManager: sync unfroze 2323 com.android.imsserviceentitlement for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3511 com.android.camera2 for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3560 com.android.dynsystem for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3603 com.android.dynsystem:dynsystem for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 2448 com.android.externalstorage for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 1939 com.android.providers.calendar for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 4207 com.android.emergency for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3252 com.android.traceur for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 1277 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 4226 com.google.android.healthconnect.controller for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 2722 com.google.android.apps.wallpaper for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 5524 com.google.android.webview for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 4228 com.google.android.marvin.talkback for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 2557 com.google.android.deskclock for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 2733 com.google.android.tts for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 2182 com.google.android.partnersetup for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 1768 com.google.android.youtube for 19
+01-02 10:24:38.542   518   992 D ActivityManager: sync unfroze 3694 com.google.android.configupdater for 19
+01-02 10:24:38.543   518   992 D ActivityManager: sync unfroze 1048 com.android.settings for 19
+01-02 10:24:38.543   518   992 D ActivityManager: sync unfroze 1904 com.google.process.gapps for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 5624 com.google.android.settings.intelligence for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 3780 com.google.android.gm for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 2015 com.google.android.as.oss for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:24:38.546   518   992 D ActivityManager: sync unfroze 2197 com.google.android.contacts for 19
+01-02 10:24:38.547   518   992 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:24:38.547   518   992 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:24:38.547   518   992 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:24:38.547   518   992 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:24:38.548   518   992 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:24:38.548   518   992 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+01-02 10:24:38.548   518   992 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:24:38.548   518   992 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:24:38.554   518   992 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:24:38.575  4224  4327 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:24:38.613  1059  1975 D EGL_emulation: app_time_stats: avg=20258.61ms min=300.13ms max=59694.25ms count=3
+01-02 10:24:38.619  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 10:24:38.620  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 10:24:38.620  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.falak.player fieldId=0 fieldName=null extras=null}, false)
+01-02 10:24:38.620  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 10:24:38.620  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 10:24:38.667  6934  6968 D EGL_emulation: app_time_stats: avg=1474.06ms min=695.07ms max=2253.06ms count=2
+01-02 10:24:38.760  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 563725(19MB) AllocSpace objects, 1(20KB) LOS objects, 14% free, 112MB/131MB, paused 24us,29us total 132.832ms
+01-02 10:24:38.948  6934  6934 I FalakTiming: copies and Top 10 (worked out) in 27939 ms
+01-02 10:24:39.015   518  3062 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 10:24:39.020  1766  3470 W A       : [Download] response code: 400
+01-02 10:24:39.484  6934  6934 I FalakTiming: search list ready in 537 ms
+01-02 10:24:39.819  6934  6968 D EGL_emulation: app_time_stats: avg=164.55ms min=95.95ms max=407.52ms count=7
+01-02 10:24:40.266  6934  6942 I pp.falak.player: Background concurrent copying GC freed 785402(31MB) AllocSpace objects, 2(820KB) LOS objects, 16% free, 117MB/141MB, paused 23us,15us total 147.776ms
+01-02 10:24:40.632  6934  6942 I pp.falak.player: NativeAlloc concurrent copying GC freed 1093433(31MB) AllocSpace objects, 0(0B) LOS objects, 15% free, 129MB/153MB, paused 78us,18us total 193.042ms
+01-02 10:24:40.887  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 788002(22MB) AllocSpace objects, 0(0B) LOS objects, 11% free, 136MB/153MB, paused 24us,53us total 104.521ms
+01-02 10:24:40.911   518   992 D OomAdjuster: Not killing cached processes
+01-02 10:24:40.919  6934  6968 D EGL_emulation: app_time_stats: avg=549.53ms min=100.38ms max=998.67ms count=2
+01-02 10:24:43.376   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:24:44.326  7291  7291 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:24:44.326  7291  7291 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+--------- beginning of kernel
+01-02 10:24:44.540     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:24:44.342   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:24:44.342  7291  7292 I Gralloc4: mapper 4.x is not supported
+01-02 10:24:44.404  3063  3745 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+01-02 10:24:44.655  2958  4027 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.656  2958  2958 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.658  2958  2958 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.658  2958  2958 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+01-02 10:24:44.659  2958  2958 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.659  2958  2958 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.659  2958  2958 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.659  2958  2958 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #4 for com.android.voicemail.impl.ActivationTask@c10bf03 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.661  2958  2958 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@c10bf03 added [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.661  2958  2958 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4998 [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.661  2958  2958 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4998 millis [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:44.980     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+01-02 10:24:45.506   518   608 D ActivityManager: freezing 1552 com.google.android.apps.wellbeing
+01-02 10:24:46.440   518   518 I ResourceTimer: GetResourceValue count=9544 pvalues=1000,6000,9000,18000
+01-02 10:24:46.440   518   518 I ResourceTimer: RetrieveAttributes count=12601 pvalues=1000,1000,4000,21000
+01-02 10:24:47.620   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:24:48.565   518   608 D ActivityManager: freezing 1108 com.android.bluetooth
+01-02 10:24:48.565   518   608 D ActivityManager: freezing 1424 com.android.carrierconfig
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 2379 com.android.localtransport
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 1971 com.android.carrierdefaultapp
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 1678 com.android.printspooler
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 1773 com.google.android.googlesdksetup
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 1317 com.android.cellbroadcastreceiver
+01-02 10:24:48.566   518   608 D ActivityManager: freezing 3373 com.google.android.onetimeinitializer
+01-02 10:24:48.567   518   608 D ActivityManager: freezing 3215 com.google.android.webview:webview_service
+01-02 10:24:48.567   518   608 D ActivityManager: freezing 2323 com.android.imsserviceentitlement
+01-02 10:24:48.567   518   608 D ActivityManager: freezing 3511 com.android.camera2
+01-02 10:24:48.568   518   608 D ActivityManager: freezing 3560 com.android.dynsystem
+01-02 10:24:48.568   518   608 D ActivityManager: freezing 3603 com.android.dynsystem:dynsystem
+01-02 10:24:48.568   518   608 D ActivityManager: freezing 2448 com.android.externalstorage
+01-02 10:24:48.568   518   608 D ActivityManager: freezing 1939 com.android.providers.calendar
+01-02 10:24:48.568   518   608 D ActivityManager: freezing 4207 com.android.emergency
+01-02 10:24:48.569   518   608 D ActivityManager: freezing 3252 com.android.traceur
+01-02 10:24:48.569   518   608 D ActivityManager: freezing 1277 com.google.android.cellbroadcastreceiver
+01-02 10:24:48.569   518   608 D ActivityManager: freezing 4226 com.google.android.healthconnect.controller
+01-02 10:24:48.569   518   608 D ActivityManager: freezing 2722 com.google.android.apps.wallpaper
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 5524 com.google.android.webview
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 4228 com.google.android.marvin.talkback
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 3815 com.google.android.projection.gearhead:shared
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 2557 com.google.android.deskclock
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 2733 com.google.android.tts
+01-02 10:24:48.570   518   608 D ActivityManager: freezing 2182 com.google.android.partnersetup
+01-02 10:24:48.571   518   608 D ActivityManager: freezing 1768 com.google.android.youtube
+01-02 10:24:48.571   518   608 D ActivityManager: freezing 3694 com.google.android.configupdater
+01-02 10:24:48.571   518   608 D ActivityManager: freezing 1048 com.android.settings
+01-02 10:24:48.571   518   608 D ActivityManager: freezing 1904 com.google.process.gapps
+01-02 10:24:48.572   518   608 D ActivityManager: freezing 5624 com.google.android.settings.intelligence
+01-02 10:24:48.572   518   608 D ActivityManager: freezing 3780 com.google.android.gm
+01-02 10:24:48.572   518   608 D ActivityManager: freezing 2015 com.google.android.as.oss
+01-02 10:24:48.573   518   608 D ActivityManager: freezing 1750 com.google.android.apps.youtube.music
+01-02 10:24:48.573   518   608 D ActivityManager: freezing 5060 com.google.android.googlequicksearchbox
+01-02 10:24:48.573   518   608 D ActivityManager: freezing 4224 com.google.android.apps.messaging
+01-02 10:24:48.574   518   608 D ActivityManager: freezing 2197 com.google.android.contacts
+01-02 10:24:48.574   518   608 D ActivityManager: freezing 3834 com.google.android.rkpdapp
+01-02 10:24:48.574   518   608 D ActivityManager: freezing 6827 com.android.chrome
+01-02 10:24:48.575   518   608 D ActivityManager: freezing 2214 android.process.media
+01-02 10:24:48.575   518   608 D ActivityManager: freezing 1861 com.android.keychain
+01-02 10:24:48.575   518   608 D ActivityManager: freezing 1674 com.google.process.gservices
+01-02 10:24:48.575   518   608 D ActivityManager: freezing 840 com.google.android.permissioncontroller
+01-02 10:24:48.575   518   608 D ActivityManager: freezing 1464 android.process.acore
+01-02 10:24:48.576   518   608 D ActivityManager: freezing 2417 com.google.android.documentsui
+01-02 10:24:49.665  2958  4027 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@c10bf03 [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.665  2958  2958 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+01-02 10:24:49.666  2958  4027 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.668  2958  4027 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+01-02 10:24:49.668  2958  4027 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+01-02 10:24:49.669  2958  4027 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+01-02 10:24:49.671  2958  7338 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+01-02 10:24:49.672  2958  7338 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+01-02 10:24:49.678  2958  7338 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+01-02 10:24:49.678  2958  7338 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+01-02 10:24:49.679  2958  4027 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.679  2958  4027 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.680  2958  4027 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.680  2958  4027 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+01-02 10:24:49.680  2958  4027 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+01-02 10:24:49.686  2958  7338 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+01-02 10:24:49.686  2958  7338 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+01-02 10:24:49.688  2958  4027 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:49.690  1044  1113 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+01-02 10:24:49.690  1044  1113 D SmsNumberUtils: destAddr is not formatted.
+01-02 10:24:49.690  1044  1113 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+01-02 10:24:49.693  2958  4027 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+01-02 10:24:50.195  2958  2958 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+01-02 10:24:50.497   518  1844 D OomAdjuster: Not killing cached processes
+01-02 10:24:50.623   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:24:50.918   518   608 D ActivityManager: freezing 3063 com.google.android.gms.unstable
+01-02 10:24:51.392  6934  6968 D EGL_emulation: app_time_stats: avg=10473.59ms min=10473.59ms max=10473.59ms count=1
+01-02 10:24:51.797  7341  7341 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:24:51.798  7341  7341 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:24:51.804   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:24:51.804  7341  7342 I Gralloc4: mapper 4.x is not supported
+01-02 10:24:52.003     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:24:53.091   518  1844 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:24:53.091   518  1844 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:24:53.092  6934  6934 I FalakHot: == classic-search: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+01-02 10:24:53.092  6934  6934 I FalakHot:   5 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:53.093   518   537 I ActivityManager: Broadcast completed: result=0
+01-02 10:24:53.376   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:24:53.629   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:24:54.107   518  1844 D ActivityManager: freezer override set to true
+01-02 10:24:54.107   518  1844 D ActivityManager: sync unfroze 1108 com.android.bluetooth for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 1424 com.android.carrierconfig for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 2379 com.android.localtransport for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 1971 com.android.carrierdefaultapp for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 1678 com.android.printspooler for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 1773 com.google.android.googlesdksetup for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 1317 com.android.cellbroadcastreceiver for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 3373 com.google.android.onetimeinitializer for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 3215 com.google.android.webview:webview_service for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 2323 com.android.imsserviceentitlement for 19
+01-02 10:24:54.108   518  1844 D ActivityManager: sync unfroze 3511 com.android.camera2 for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 3560 com.android.dynsystem for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 3603 com.android.dynsystem:dynsystem for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 2448 com.android.externalstorage for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 1939 com.android.providers.calendar for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 4207 com.android.emergency for 19
+01-02 10:24:54.109   518  1844 D ActivityManager: sync unfroze 3252 com.android.traceur for 19
+01-02 10:24:54.112   518  1844 D ActivityManager: sync unfroze 1277 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:54.112   518  1844 D ActivityManager: sync unfroze 4226 com.google.android.healthconnect.controller for 19
+01-02 10:24:54.112   518  1844 D ActivityManager: sync unfroze 2722 com.google.android.apps.wallpaper for 19
+01-02 10:24:54.112   518  1844 D ActivityManager: sync unfroze 5524 com.google.android.webview for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 4228 com.google.android.marvin.talkback for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 2557 com.google.android.deskclock for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 2733 com.google.android.tts for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 2182 com.google.android.partnersetup for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 1768 com.google.android.youtube for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 3694 com.google.android.configupdater for 19
+01-02 10:24:54.113   518  1844 D ActivityManager: sync unfroze 1048 com.android.settings for 19
+01-02 10:24:54.115   518  1844 D ActivityManager: sync unfroze 1904 com.google.process.gapps for 19
+01-02 10:24:54.115   518  1844 D ActivityManager: sync unfroze 5624 com.google.android.settings.intelligence for 19
+01-02 10:24:54.115   518  1844 D ActivityManager: sync unfroze 3780 com.google.android.gm for 19
+01-02 10:24:54.115   518  1844 D ActivityManager: sync unfroze 2015 com.google.android.as.oss for 19
+01-02 10:24:54.115   518  1844 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:24:54.116   518  1844 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:24:54.117   518  1844 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:24:54.117   518  1844 D ActivityManager: sync unfroze 2197 com.google.android.contacts for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 1552 com.google.android.apps.wellbeing for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:24:54.118   518  1844 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:24:54.121   518  1844 D ActivityManager: freezer override set to false
+01-02 10:24:54.139  4224  4327 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40

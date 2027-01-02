@@ -1,0 +1,65 @@
+### classic-phone-scroll
+  Total frames rendered: 52
+  Janky frames: 52 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 300ms
+  99th percentile: 400ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 13520 ms, 676 samples
+    572 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    48 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    8 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    6 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    6 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    4 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  BenchSeedActivity.onCreate:324
+    2 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+    1 × Class.isAssignableFrom:816  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  ExitReasons$$ExternalSyntheticApiModelOutline2.m:6
+    1 × NodeCoordinator.onCoordinatesUsed$ui_release:1  <-  GlassKt$$ExternalSyntheticLambda36.invoke:37
+    1 × MutableScatterMap.get:1  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1064
+    1 × AbstractSharedFlow.freeSlot:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × ColorKt.graphicsLayer-_6ThJ44:1  <-  ProfilesKt$ProfileCorner$picture$1.invoke:94
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+### classic-search
+  Total frames rendered: 11
+  Janky frames: 11 (100.00%)
+  50th percentile: 117ms
+  90th percentile: 150ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 537 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+    5 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### cinema-phone-scroll
+  Total frames rendered: 36
+  Janky frames: 36 (100.00%)
+  50th percentile: 250ms
+  90th percentile: 350ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 5960 ms, 298 samples
+    215 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    36 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    12 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    5 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  ExitReasons$$ExternalSyntheticApiModelOutline2.m:6
+    2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    2 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2630
+    2 × Object.wait:-2  <-  LibraryViewModel.<init>:384
+    1 × ImageDecoder.nDecodeBitmap:-2  <-  BrandKt.Backdrop:92
+    1 × RealNetworkObserver.getCanvas:1  <-  (not the app's code)
+    1 × Object.wait:-2  <-  (not the app's code)
+    1 × MemoryIntArray.nativeOpen:-2  <-  AppDates.time:12
+    1 × MutableVector.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  (not the app's code)
+    1 × EmptySemanticsModifier.applySemantics:1  <-  (not the app's code)
+### cinema-search
+  Total frames rendered: 6
+  Janky frames: 6 (100.00%)
+  50th percentile: 150ms
+  90th percentile: 250ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

@@ -1,0 +1,242 @@
+--------- beginning of system
+01-02 10:24:27.351   518   589 D ActivityManager: freezer override set to true
+01-02 10:24:27.351   518   589 D ActivityManager: sync unfroze 1108 com.android.bluetooth for 19
+01-02 10:24:27.351   518   589 D ActivityManager: sync unfroze 1424 com.android.carrierconfig for 19
+01-02 10:24:27.351   518   589 D ActivityManager: sync unfroze 2379 com.android.localtransport for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 1971 com.android.carrierdefaultapp for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 1678 com.android.printspooler for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 1773 com.google.android.googlesdksetup for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 1317 com.android.cellbroadcastreceiver for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 3373 com.google.android.onetimeinitializer for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 3215 com.google.android.webview:webview_service for 19
+01-02 10:24:27.352   518   589 D ActivityManager: sync unfroze 2323 com.android.imsserviceentitlement for 19
+01-02 10:24:27.355   518   589 D ActivityManager: sync unfroze 3511 com.android.camera2 for 19
+01-02 10:24:27.355   518   589 D ActivityManager: sync unfroze 3560 com.android.dynsystem for 19
+01-02 10:24:27.355   518   589 D ActivityManager: sync unfroze 3603 com.android.dynsystem:dynsystem for 19
+01-02 10:24:27.357   518   589 D ActivityManager: sync unfroze 2448 com.android.externalstorage for 19
+01-02 10:24:27.358   518   589 D ActivityManager: sync unfroze 1939 com.android.providers.calendar for 19
+01-02 10:24:27.358   518   589 D ActivityManager: sync unfroze 4207 com.android.emergency for 19
+01-02 10:24:27.358   518   589 D ActivityManager: sync unfroze 3252 com.android.traceur for 19
+01-02 10:24:27.358   518   589 D ActivityManager: sync unfroze 1277 com.google.android.cellbroadcastreceiver for 19
+01-02 10:24:27.359   518   589 D ActivityManager: sync unfroze 4226 com.google.android.healthconnect.controller for 19
+01-02 10:24:27.359   518   589 D ActivityManager: sync unfroze 2722 com.google.android.apps.wallpaper for 19
+01-02 10:24:27.359   518   589 D ActivityManager: sync unfroze 5524 com.google.android.webview for 19
+01-02 10:24:27.359   518   589 D ActivityManager: sync unfroze 4228 com.google.android.marvin.talkback for 19
+01-02 10:24:27.359   518   589 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:24:27.365   518   589 D ActivityManager: sync unfroze 2557 com.google.android.deskclock for 19
+01-02 10:24:27.365   518   589 D ActivityManager: sync unfroze 2733 com.google.android.tts for 19
+01-02 10:24:27.365   518   589 D ActivityManager: sync unfroze 2182 com.google.android.partnersetup for 19
+01-02 10:24:27.365   518   589 D ActivityManager: sync unfroze 1768 com.google.android.youtube for 19
+01-02 10:24:27.365   518   589 D ActivityManager: sync unfroze 3694 com.google.android.configupdater for 19
+01-02 10:24:27.366   518   589 D ActivityManager: sync unfroze 1048 com.android.settings for 19
+01-02 10:24:27.366   518   589 D ActivityManager: sync unfroze 1904 com.google.process.gapps for 19
+01-02 10:24:27.366   518   589 D ActivityManager: sync unfroze 5624 com.google.android.settings.intelligence for 19
+01-02 10:24:27.367   518   589 D ActivityManager: sync unfroze 3780 com.google.android.gm for 19
+01-02 10:24:27.370   518   589 D ActivityManager: sync unfroze 2015 com.google.android.as.oss for 19
+01-02 10:24:27.370   518   589 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:24:27.370   518   589 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:24:27.371   518   589 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:24:27.371   518   589 D ActivityManager: sync unfroze 2197 com.google.android.contacts for 19
+01-02 10:24:27.371   518   589 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:24:27.373   518   589 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:24:27.375   518   589 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:24:27.376   518   589 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:24:27.376   518   589 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:24:27.382   518   589 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:24:27.382   518   589 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:24:27.382   518   589 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:24:27.382   518   589 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+--------- beginning of main
+01-02 10:24:27.437  6934  6966 I FalakSpell: 256 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:27.493  6934  6968 D EGL_emulation: app_time_stats: avg=110.84ms min=77.26ms max=132.68ms count=9
+01-02 10:24:27.637   518   589 D ActivityManager: freezer override set to false
+01-02 10:24:27.759  4224  4334 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:24:27.823  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=292648, downTime=292648, deviceId=-1, source=0x1002, displayId=0, eventId=-477251858 }
+01-02 10:24:28.033  6934  6934 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10193; state: ENABLED
+01-02 10:24:28.037  6934  6966 I FalakSpell: 225 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:28.196  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=293021, downTime=292648, deviceId=-1, source=0x1002, displayId=0, eventId=-245671241 }
+01-02 10:24:28.527  6934  6968 D EGL_emulation: app_time_stats: avg=128.62ms min=61.82ms max=196.33ms count=8
+01-02 10:24:28.546  6934  6966 I FalakSpell: 261 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:28.655   336   371 I netd    : tetherGetStats() -> {[]} <3.88ms>
+01-02 10:24:28.687   336   371 I netd    : bandwidthSetGlobalAlert(2097152) <0.12ms>
+01-02 10:24:28.765  6934  6966 I FalakSpell: 218 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:28.944  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=293770, downTime=293770, deviceId=-1, source=0x1002, displayId=0, eventId=-137805165 }
+01-02 10:24:29.245  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=294071, downTime=293770, deviceId=-1, source=0x1002, displayId=0, eventId=-594690727 }
+01-02 10:24:29.360  6934  6942 I pp.falak.player: Background concurrent copying GC freed 1630588(55MB) AllocSpace objects, 3(108KB) LOS objects, 16% free, 117MB/141MB, paused 1.766ms,120us total 5.862s
+01-02 10:24:29.539  6934  6966 I FalakSpell: 274 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:29.636  6934  6968 D EGL_emulation: app_time_stats: avg=119.27ms min=61.13ms max=283.30ms count=9
+01-02 10:24:29.810  6934  6966 I FalakSpell: 251 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:29.967  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=294792, downTime=294792, deviceId=-1, source=0x1002, displayId=0, eventId=-509633014 }
+01-02 10:24:30.365  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=295191, downTime=294792, deviceId=-1, source=0x1002, displayId=0, eventId=-76604188 }
+01-02 10:24:30.419  6934  6966 I FalakSpell: 248 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:30.690  6934  6941 I pp.falak.player: JIT allocated 82KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+01-02 10:24:30.702  6934  6941 I pp.falak.player: Compiler allocated 16MB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+01-02 10:24:30.735  6934  6968 D EGL_emulation: app_time_stats: avg=120.43ms min=81.31ms max=153.10ms count=9
+01-02 10:24:31.004  1766  2757 I BistoDBWrapper: Close DB
+01-02 10:24:31.142  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=295968, downTime=295968, deviceId=-1, source=0x1002, displayId=0, eventId=-331807185 }
+01-02 10:24:31.211  6934  6966 I FalakSpell: 243 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:31.373  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 1168029(36MB) AllocSpace objects, 2(244KB) LOS objects, 17% free, 112MB/136MB, paused 197us,47us total 454.484ms
+01-02 10:24:31.458  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=296283, downTime=295968, deviceId=-1, source=0x1002, displayId=0, eventId=-895238306 }
+01-02 10:24:31.737  6934  6968 D EGL_emulation: app_time_stats: avg=122.15ms min=56.31ms max=152.82ms count=8
+01-02 10:24:31.878  6934  6966 I FalakSpell: 243 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:32.153  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=296979, downTime=296979, deviceId=-1, source=0x1002, displayId=0, eventId=-67674483 }
+01-02 10:24:32.416  6934  7131 I pp.falak.player: IncrementDisableThreadFlip blocked for 8.134ms
+01-02 10:24:32.487   518  1103 D OomAdjuster: Not killing cached processes
+01-02 10:24:32.568  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=297394, downTime=296979, deviceId=-1, source=0x1002, displayId=0, eventId=-581311909 }
+01-02 10:24:32.573  6934  6966 I FalakSpell: 259 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:32.673  6934  6942 W pp.falak.player: Suspending all threads took: 12.609ms
+01-02 10:24:32.712  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 910342(26MB) AllocSpace objects, 0(0B) LOS objects, 10% free, 122MB/136MB, paused 5.533ms,12.886ms total 307.863ms
+01-02 10:24:32.825  6934  6968 D EGL_emulation: app_time_stats: avg=120.51ms min=62.65ms max=145.99ms count=9
+01-02 10:24:32.962  6934  6966 I FalakSpell: 251 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:33.328  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 761471(23MB) AllocSpace objects, 0(0B) LOS objects, 7% free, 126MB/136MB, paused 50us,41us total 254.823ms
+01-02 10:24:33.375   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:24:33.655  6934  6942 I pp.falak.player: Background young concurrent copying GC freed 587765(17MB) AllocSpace objects, 0(0B) LOS objects, 0% free, 141MB/141MB, paused 42us,19us total 133.202ms
+01-02 10:24:33.934  6934  6942 I pp.falak.player: Background concurrent copying GC freed 2025804(66MB) AllocSpace objects, 6(260KB) LOS objects, 17% free, 109MB/133MB, paused 2.477ms,12us total 268.679ms
+01-02 10:24:34.218   518   589 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:24:34.219   518   589 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:24:34.219  6934  6934 I FalakHot: == classic-phone-scroll: main thread busy (>100 ms at a time) for about 13520 ms, 676 samples
+01-02 10:24:34.219  6934  6934 I FalakHot:   572 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:24:34.219  6934  6934 I FalakHot:   48 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:24:34.219  6934  6934 I FalakHot:   8 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:24:34.219  6934  6934 I FalakHot:   6 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-02 10:24:34.219  6934  6934 I FalakHot:   6 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+01-02 10:24:34.220  6934  6934 I FalakHot:   4 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+01-02 10:24:34.220  6934  6934 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  BenchSeedActivity.onCreate:324
+01-02 10:24:34.220  6934  6934 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × Class.isAssignableFrom:816  <-  (not the app's code)
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  ExitReasons$$ExternalSyntheticApiModelOutline2.m:6
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × NodeCoordinator.onCoordinatesUsed$ui_release:1  <-  GlassKt$$ExternalSyntheticLambda36.invoke:37
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × MutableScatterMap.get:1  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1064
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × AbstractSharedFlow.freeSlot:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × ColorKt.graphicsLayer-_6ThJ44:1  <-  ProfilesKt$ProfileCorner$picture$1.invoke:94
+01-02 10:24:34.220  6934  6934 I FalakHot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:24:34.220   518   537 I ActivityManager: Broadcast completed: result=0
+01-02 10:24:34.579  6934  6968 D EGL_emulation: app_time_stats: avg=349.25ms min=59.66ms max=1288.76ms count=5
+01-02 10:24:35.252   518   599 W ProcessStats: Tracking association SourceState{6a96de8 com.google.android.googlequicksearchbox:search/10131 ImpBg #11162} whose proc state 6 is better than process ProcessState{92537f4 com.google.android.gms/10132 pkg=com.google.android.gms} proc state 8 (1 skipped)
+01-02 10:24:35.261  5831  7204 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+01-02 10:24:35.262  5831  7204 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+01-02 10:24:35.262  5831  7204 I NamespaceManager: Package com.android.media name not found! Using module version.
+01-02 10:24:35.262  5831  7204 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+01-02 10:24:35.262  5831  7204 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+01-02 10:24:35.262  5831  7204 I NamespaceManager: Package com.android.media name not found! Using module version.
+01-02 10:24:35.262  1766  1766 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+01-02 10:24:35.266  5831  7204 I NamespaceManager: Package 1 name not found! Using module version.
+01-02 10:24:35.266  5831  7204 I NamespaceManager: Package rkpd name not found! Using module version.
+01-02 10:24:35.269   518   992 D ActivityManager: freezer override set to true
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package android.companion name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+01-02 10:24:35.271  5831  7204 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+01-02 10:24:35.279   518   992 D ActivityManager: freezer override set to false
+01-02 10:24:35.301  5831  6468 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 300 [CONTEXT service_id=218 ]
+01-02 10:24:35.306  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.307  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.307  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.307  1766  2825 I A       : Merging legacy hotword config map with new proto.
+01-02 10:24:35.307  1766  2825 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+01-02 10:24:35.307  1766  2825 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+01-02 10:24:35.307  1766  2825 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+01-02 10:24:35.307  1766  2825 I A       : Skipping. Expected model: 2 Found: 1
+01-02 10:24:35.307  1766  2825 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+01-02 10:24:35.308  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.308  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.309  1766  2825 I A       : Using proto config with mendel
+01-02 10:24:35.310  5831  6858 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 300 [CONTEXT service_id=218 ]
+01-02 10:24:35.311  5831  6468 V NFC     : this device does not have NFC support
+01-02 10:24:35.311  5831  6468 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+01-02 10:24:35.311  5831  6468 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+01-02 10:24:35.311  5831  6468 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+01-02 10:24:35.313   518   614 I RescueParty: Starting to observe: [com.google.android.ext.services, com.google.android.providers.media.module, android], updated namespace: storage_native_boot
+01-02 10:24:35.315  1672  1900 I MediaApplication: PhotoPickerSettingsActivity is now disabled.
+01-02 10:24:35.316  1672  1900 I TranscodeHelper: Empty transcode compat stale
+01-02 10:24:35.316  1672  1900 I TranscodeHelper: Parsed 0 packages from resource
+01-02 10:24:35.316  1672  1900 I TranscodeHelper: Parsed 8 packages from device config
+01-02 10:24:35.316  1672  1900 I MediaProvider: Changed PhotoPickerGetContentActivity component state to STATE_ENABLED ( 1 )
+01-02 10:24:35.316  1672  1900 I MediaProvider: Changed PhotoPickerUserSelectActivity component state to STATE_ENABLED ( 1 )
+01-02 10:24:35.316   518   546 I PackageWatchdog: Syncing state, reason: observing new packages
+01-02 10:24:35.316   518   546 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.ext.services, com.google.android.providers.media.module, android]
+01-02 10:24:35.316   518   546 I PackageWatchdog: Syncing state, reason: updated observers
+01-02 10:24:35.316   518   546 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+01-02 10:24:35.316   518   546 I PackageWatchdog: Saving observer state to file
+01-02 10:24:35.322   518   614 I RescueParty: Starting to observe: [android], updated namespace: surface_flinger_native_boot
+01-02 10:24:35.323   518   546 I PackageWatchdog: Syncing state, reason: observing new packages
+01-02 10:24:35.323   518   546 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+01-02 10:24:35.323   518   546 I PackageWatchdog: Syncing state, reason: updated observers
+01-02 10:24:35.323   518   546 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+01-02 10:24:35.323   518   546 I PackageWatchdog: Saving observer state to file
+01-02 10:24:35.325  5831  7214 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 1 elapsed_millis: 38 uptime_millis: 38 exec_start_elapsed_seconds: 300 [CONTEXT service_id=218 ]
+01-02 10:24:35.326   518  6847 E SettingsToPropertiesMapper: key=persist.device_config.storage_native_boot.transcode_compat_manifest value=com.yelp.android,0,com.yy.biu,0,com.groupme.android,0,air.tv.douyu.android,0,com.baidu.mbaby,0,com.vlocker.locker,0,com.znxh.hyhuo,0,com.yixia.xiaokaxiu,0 exceeds system property max length.
+01-02 10:24:35.331  1766  2825 I MicroDetectionState: Should stop hotword detection immediately - true
+01-02 10:24:35.334  1766  2952 I NetworkRecognitionRnr: Using pair HTTP connection
+01-02 10:24:35.336   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.336   518   518 I ExplicitHealthCheckController: Service not ready to get health check supported packages. Binding...
+01-02 10:24:35.337   518   518 I ExplicitHealthCheckController: Explicit health check service is bound
+01-02 10:24:35.337   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.337   518   518 I ExplicitHealthCheckController: Service not ready to get health check supported packages. Binding...
+01-02 10:24:35.337   518   518 I ExplicitHealthCheckController: Not binding to service, service already connecting
+01-02 10:24:35.339   518   614 I RescueParty: Starting to observe: [android], updated namespace: activity_manager_native_boot
+01-02 10:24:35.342   518   518 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+01-02 10:24:35.342   518   518 I ExplicitHealthCheckController: Service initialized, syncing requests
+01-02 10:24:35.342   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.342   518   518 D ExplicitHealthCheckController: Getting health check supported packages
+01-02 10:24:35.351  1766  4560 W LocationOracle: getBestLocation(): no location is available
+01-02 10:24:35.352  1766  3469 I A       : [Upload] Connected
+01-02 10:24:35.352   518  1103 I ExplicitHealthCheckController: Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.352   518  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.352   518  1103 D ExplicitHealthCheckController: Getting health check requested packages
+01-02 10:24:35.353   518  1103 I ExplicitHealthCheckController: Explicit health check requested packages []
+01-02 10:24:35.353   518  1103 I ExplicitHealthCheckController: No more health check requests, unbinding...
+01-02 10:24:35.353   518   546 I PackageWatchdog: Syncing state, reason: observing new packages
+01-02 10:24:35.353   518  1103 I ExplicitHealthCheckController: Explicit health check service is unbound
+01-02 10:24:35.353   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.353   518   518 I ExplicitHealthCheckController: Service not ready to get health check supported packages. Binding...
+01-02 10:24:35.355   518   518 I ExplicitHealthCheckController: Explicit health check service is bound
+01-02 10:24:35.357   518   518 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+01-02 10:24:35.357   518   518 I ExplicitHealthCheckController: Service initialized, syncing requests
+01-02 10:24:35.357   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.357   518   518 D ExplicitHealthCheckController: Getting health check supported packages
+01-02 10:24:35.357   518  1103 I ExplicitHealthCheckController: Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.357   518  1103 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.357   518  1103 D ExplicitHealthCheckController: Getting health check requested packages
+01-02 10:24:35.357   518  2315 I ExplicitHealthCheckController: Explicit health check requested packages []
+01-02 10:24:35.357   518  2315 I ExplicitHealthCheckController: No more health check requests, unbinding...
+--------- beginning of kernel
+01-02 10:24:35.565     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7211 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+01-02 10:24:35.364   518  2315 I ExplicitHealthCheckController: Explicit health check service is unbound
+01-02 10:24:35.365   518   546 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+01-02 10:24:35.366   518   546 I PackageWatchdog: Syncing state, reason: updated observers
+01-02 10:24:35.366   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.366   518   518 I ExplicitHealthCheckController: Service not ready to get health check supported packages. Binding...
+01-02 10:24:35.370   518   518 I ExplicitHealthCheckController: Explicit health check service is bound
+01-02 10:24:35.373   518   518 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+01-02 10:24:35.373   518   518 I ExplicitHealthCheckController: Service initialized, syncing requests
+01-02 10:24:35.373   518   518 I PackageWatchdog: Syncing health check requests for packages: {}
+01-02 10:24:35.373   518   518 D ExplicitHealthCheckController: Getting health check supported packages
+01-02 10:24:35.373   518  2315 I ExplicitHealthCheckController: Explicit health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.373   518  2315 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+01-02 10:24:35.373   518  2315 D ExplicitHealthCheckController: Getting health check requested packages
+01-02 10:24:35.373   518  2315 I ExplicitHealthCheckController: Explicit health check requested packages []
+01-02 10:24:35.373   518  2315 I ExplicitHealthCheckController: No more health check requests, unbinding...
+01-02 10:24:35.377   518  2315 I ExplicitHealthCheckController: Explicit health check service is unbound
+01-02 10:24:35.377  5831  7214 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 19 uptime_millis: 19 exec_start_elapsed_seconds: 300 [CONTEXT service_id=218 ]
+01-02 10:24:35.377   518   546 I PackageWatchdog: Saving observer state to file

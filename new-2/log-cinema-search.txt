@@ -1,0 +1,94 @@
+--------- beginning of system
+01-02 10:30:10.439   518   595 D ActivityManager: freezer override set to true
+01-02 10:30:10.439   518   595 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:30:10.439   518   595 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:30:10.439   518   595 D ActivityManager: sync unfroze 2197 com.google.android.contacts for 19
+01-02 10:30:10.439   518   595 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:30:10.439   518   595 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:30:10.440   518   595 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:30:10.443   518   595 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-02 10:30:10.444  4224  4334 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:30:10.478  1059  1975 D EGL_emulation: app_time_stats: avg=14769.99ms min=125.42ms max=29414.55ms count=2
+01-02 10:30:10.478  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 10:30:10.478  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 10:30:10.479  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.falak.player fieldId=0 fieldName=null extras=null}, false)
+01-02 10:30:10.479  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 10:30:10.479  1524  1524 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 10:30:10.609  9057  9093 D EGL_emulation: app_time_stats: avg=1954.50ms min=934.17ms max=2974.83ms count=2
+01-02 10:30:10.773  1524  2265 I PhenotypeProcessReaper: Memory state is: 200
+01-02 10:30:10.916   518  3062 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 10:30:12.015  1766  2825 I WorkerManager: dispose()
+01-02 10:30:12.015  1766  2825 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+01-02 10:30:12.418  2197  2350 I Process : Sending signal. PID: 2197 SIG: 9
+01-02 10:30:12.424   518   992 I ActivityManager: Process com.google.android.contacts (pid 2197) has died: cch+65 CEM 
+01-02 10:30:12.424   518   538 D DisplayManagerService: Drop pending events for gone uid 10155
+01-02 10:30:12.424   518   549 I libprocessgroup: Successfully killed process cgroup uid 10155 pid 2197 in 0ms
+01-02 10:30:12.425   337   337 I Zygote  : Process 2197 exited due to signal 9 (Killed)
+01-02 10:30:12.520   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:30:13.407   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:30:13.408   834   910 D EGL_emulation: app_time_stats: avg=13366.79ms min=13366.79ms max=13366.79ms count=1
+01-02 10:30:15.994  9239  9239 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:30:15.995  9239  9239 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+--------- beginning of kernel
+01-02 10:30:16.209     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:30:16.010   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:30:16.010  9239  9240 I Gralloc4: mapper 4.x is not supported
+01-02 10:30:16.741  9057  9093 D EGL_emulation: app_time_stats: avg=3064.35ms min=213.38ms max=5915.32ms count=2
+01-02 10:30:17.740  9057  9063 I pp.falak.player: NativeAlloc concurrent copying GC freed 737285(21MB) AllocSpace objects, 6(120KB) LOS objects, 17% free, 110MB/134MB, paused 18us,12us total 216.892ms
+01-02 10:30:18.531   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:30:18.542  9057  9093 D EGL_emulation: app_time_stats: avg=895.58ms min=89.63ms max=1701.53ms count=2
+01-02 10:30:20.489   518   608 D ActivityManager: freezing 1750 com.google.android.apps.youtube.music
+01-02 10:30:20.490   518   608 D ActivityManager: freezing 4224 com.google.android.apps.messaging
+01-02 10:30:20.491   518   608 D ActivityManager: freezing 3834 com.google.android.rkpdapp
+01-02 10:30:20.491   518   608 D ActivityManager: freezing 3815 com.google.android.projection.gearhead:shared
+01-02 10:30:20.491   518   608 D ActivityManager: freezing 3063 com.google.android.gms.unstable
+01-02 10:30:20.492   518   608 D ActivityManager: freezing 5060 com.google.android.googlequicksearchbox
+01-02 10:30:20.492   518   608 D ActivityManager: freezing 1674 com.google.process.gservices
+01-02 10:30:20.492   518   608 D ActivityManager: freezing 6827 com.android.chrome
+01-02 10:30:20.492   518   608 D ActivityManager: freezing 2214 android.process.media
+01-02 10:30:20.493   518   608 D ActivityManager: freezing 1861 com.android.keychain
+01-02 10:30:20.493   518   608 D ActivityManager: freezing 840 com.google.android.permissioncontroller
+01-02 10:30:20.493   518   608 D ActivityManager: freezing 1464 android.process.acore
+01-02 10:30:20.493   518   608 D ActivityManager: freezing 2417 com.google.android.documentsui
+01-02 10:30:21.531   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:30:23.405   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:30:23.737  4659  4716 W TimedProcessReaper: Memory state is: 125
+01-02 10:30:23.938  9288  9288 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 10:30:23.938  9288  9288 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 10:30:24.145     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 10:30:23.946   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 10:30:23.947  9288  9289 I Gralloc4: mapper 4.x is not supported
+01-02 10:30:24.536   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:30:25.513   518   992 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:30:25.514   518   992 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:30:25.515  9057  9057 I FalakHot: == cinema-search: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+01-02 10:30:25.516  9057  9057 I FalakHot:   2 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:30:25.516  9057  9057 I FalakHot:   1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:30:25.516   518   537 I ActivityManager: Broadcast completed: result=0
+01-02 10:30:26.531   518   992 D ActivityManager: freezer override set to true
+01-02 10:30:26.532   518   992 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:30:26.533   518   992 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:30:26.536   518   992 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:30:26.537   518   992 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:30:26.537   518   992 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:30:26.538   518   992 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:30:26.538   518   992 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:30:26.538   518   992 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:30:26.538   518   992 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:30:26.539   518   992 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:30:26.539   518   992 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+01-02 10:30:26.540   518   992 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:30:26.540   518   992 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:30:26.545   518   992 D ActivityManager: freezer override set to false
+01-02 10:30:26.551  4224  4325 W TimedProcessReaper: Memory state is: 400
+01-02 10:30:26.551  4224  4325 W TimedProcessReaper: Killing process to refresh configuration
+01-02 10:30:26.551  4224  4325 I Process : Sending signal. PID: 4224 SIG: 9

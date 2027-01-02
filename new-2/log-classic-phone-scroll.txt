@@ -1,0 +1,423 @@
+--------- beginning of system
+01-02 10:29:08.464   518   823 D ActivityManager: freezer override set to true
+01-02 10:29:08.464   518   823 D ActivityManager: sync unfroze 1108 com.android.bluetooth for 19
+01-02 10:29:08.466   518   823 D ActivityManager: sync unfroze 1424 com.android.carrierconfig for 19
+01-02 10:29:08.466   518   823 D ActivityManager: sync unfroze 2379 com.android.localtransport for 19
+01-02 10:29:08.466   518   823 D ActivityManager: sync unfroze 1971 com.android.carrierdefaultapp for 19
+01-02 10:29:08.467   518   823 D ActivityManager: sync unfroze 1678 com.android.printspooler for 19
+01-02 10:29:08.468   518   823 D ActivityManager: sync unfroze 1773 com.google.android.googlesdksetup for 19
+01-02 10:29:08.468   518   823 D ActivityManager: sync unfroze 1317 com.android.cellbroadcastreceiver for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 3373 com.google.android.onetimeinitializer for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 3215 com.google.android.webview:webview_service for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 2323 com.android.imsserviceentitlement for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 3511 com.android.camera2 for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 3560 com.android.dynsystem for 19
+01-02 10:29:08.470   518   823 D ActivityManager: sync unfroze 3603 com.android.dynsystem:dynsystem for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 2448 com.android.externalstorage for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 1939 com.android.providers.calendar for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 4207 com.android.emergency for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 3252 com.android.traceur for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 1277 com.google.android.cellbroadcastreceiver for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 4226 com.google.android.healthconnect.controller for 19
+01-02 10:29:08.471   518   823 D ActivityManager: sync unfroze 2722 com.google.android.apps.wallpaper for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 5524 com.google.android.webview for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 4228 com.google.android.marvin.talkback for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 2557 com.google.android.deskclock for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 2733 com.google.android.tts for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 2182 com.google.android.partnersetup for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 1768 com.google.android.youtube for 19
+01-02 10:29:08.472   518   823 D ActivityManager: sync unfroze 3694 com.google.android.configupdater for 19
+01-02 10:29:08.477   518   823 D ActivityManager: sync unfroze 1048 com.android.settings for 19
+01-02 10:29:08.477   518   823 D ActivityManager: sync unfroze 1904 com.google.process.gapps for 19
+01-02 10:29:08.477   518   823 D ActivityManager: sync unfroze 5624 com.google.android.settings.intelligence for 19
+01-02 10:29:08.477   518   823 D ActivityManager: sync unfroze 3780 com.google.android.gm for 19
+01-02 10:29:08.477   518   823 D ActivityManager: sync unfroze 2015 com.google.android.as.oss for 19
+01-02 10:29:08.478   518   823 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:29:08.478   518   823 D ActivityManager: sync unfroze 4224 com.google.android.apps.messaging for 19
+01-02 10:29:08.478   518   823 D ActivityManager: sync unfroze 2197 com.google.android.contacts for 19
+01-02 10:29:08.478   518   823 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:29:08.478   518   823 D ActivityManager: sync unfroze 2958 com.google.android.dialer for 19
+01-02 10:29:08.479   518   823 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:29:08.479   518   823 D ActivityManager: sync unfroze 1464 android.process.acore for 19
+01-02 10:29:08.481   518   823 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:29:08.481   518   823 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:29:08.481   518   823 D ActivityManager: sync unfroze 1674 com.google.process.gservices for 19
+01-02 10:29:08.487   518   823 D ActivityManager: sync unfroze 6827 com.android.chrome for 19
+01-02 10:29:08.488   518   823 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:29:08.488   518   823 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:29:08.488   518   823 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:29:08.488   518   823 D ActivityManager: sync unfroze 840 com.google.android.permissioncontroller for 19
+--------- beginning of main
+01-02 10:29:08.591  2958  3039 W TimedProcessReaper: Memory state is: 400
+01-02 10:29:08.591  2958  3039 W TimedProcessReaper: Killing process to refresh configuration
+01-02 10:29:08.592  2958  3039 I Process : Sending signal. PID: 2958 SIG: 9
+01-02 10:29:08.645   518  2706 I ActivityManager: Process com.google.android.dialer (pid 2958) has died: cch+5 CEM 
+01-02 10:29:08.648   518   549 I libprocessgroup: Successfully killed process cgroup uid 10128 pid 2958 in 0ms
+01-02 10:29:08.653   518  2706 D OomAdjuster: Not killing cached processes
+01-02 10:29:08.666  4224  4327 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-02 10:29:08.673   518  2706 W ProcessStats: Tracking association SourceState{477f978 com.google.android.googlequicksearchbox:search/10131 Service #12381} whose proc state 8 is better than process ProcessState{92537f4 com.google.android.gms/10132 pkg=com.google.android.gms} proc state 14 (13 skipped)
+01-02 10:29:08.680   518   538 D DisplayManagerService: Drop pending events for gone uid 10128
+01-02 10:29:08.681   337   337 I Zygote  : Process 2958 exited due to signal 9 (Killed)
+01-02 10:29:08.719   518   823 D ActivityManager: freezer override set to false
+01-02 10:29:08.730  8595  8626 I FalakSpell: 216 ms: HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+01-02 10:29:08.815   336   371 I netd    : tetherGetStats() -> {[]} <0.42ms>
+01-02 10:29:08.830   336   371 I netd    : bandwidthSetGlobalAlert(2097152) <0.12ms>
+01-02 10:29:08.832   336   371 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.50ms>
+01-02 10:29:08.833   336   371 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.32ms>
+01-02 10:29:09.035  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=573858, downTime=573858, deviceId=-1, source=0x1002, displayId=0, eventId=-743260530 }
+01-02 10:29:09.038  8595  8628 D EGL_emulation: app_time_stats: avg=114.45ms min=73.93ms max=152.50ms count=9
+01-02 10:29:09.163  8595  8595 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10195; state: ENABLED
+01-02 10:29:09.173  8595  8626 I FalakSpell: 212 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:09.427  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=574253, downTime=573858, deviceId=-1, source=0x1002, displayId=0, eventId=-109286962 }
+01-02 10:29:09.451  8595  8626 I FalakSpell: 250 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:10.092  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=574919, downTime=574919, deviceId=-1, source=0x1002, displayId=0, eventId=-450023430 }
+01-02 10:29:10.106  8595  8799 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+01-02 10:29:10.121  8595  8799 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type video
+01-02 10:29:10.138  8595  8878 D CCodec  : allocate(c2.goldfish.h264.decoder)
+01-02 10:29:10.138  8595  8878 I Codec2Client: Available Codec2 services: "default" "software"
+01-02 10:29:10.139  8595  8878 I CCodec  : setting up 'default' as default (vendor) store
+01-02 10:29:10.140   349   378 I GoldfishComponentStore: in init
+01-02 10:29:10.140   349   378 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+01-02 10:29:10.141   349   378 I GoldfishComponentStore: Create()
+01-02 10:29:10.142   349   378 I GoldfishComponentStore: created interface
+01-02 10:29:10.142   349   378 I GoldfishComponentStore: created component
+01-02 10:29:10.143  8595  8878 I CCodec  : Created component [c2.goldfish.h264.decoder]
+01-02 10:29:10.143  8595  8878 D CCodecConfig: read media type: video/avc
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+01-02 10:29:10.144  8595  8878 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+01-02 10:29:10.145  8595  8878 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+01-02 10:29:10.145  8595  8878 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+01-02 10:29:10.145  8595  8878 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+01-02 10:29:10.145  8595  8878 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+01-02 10:29:10.145  8595  8878 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+01-02 10:29:10.146  8595  8878 D CCodecConfig: c2 config diff is Dict {
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.pl.level = 20496
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 default.color.matrix = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 default.color.primaries = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 default.color.range = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 default.color.transfer = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 input.delay.value = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   string input.media-type.value = "video/avc"
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 output.delay.value = 8
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   string output.media-type.value = "video/raw"
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.color.range = 2
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.sar.height = 1
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.sar.width = 1
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.size.height = 240
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2::u32 raw.size.width = 320
+01-02 10:29:10.146  8595  8878 D CCodecConfig:   c2:
+01-02 10:29:10.146  8595  8878 W ColorUtils: expected specified color aspects (2:0:0:0)
+01-02 10:29:10.199  8595  8628 D EGL_emulation: app_time_stats: avg=193.52ms min=115.51ms max=402.95ms count=6
+01-02 10:29:10.200  8595  8877 I MediaCodec: MediaCodec will operate in async mode
+01-02 10:29:10.201  8595  8877 D MediaCodec: flushMediametrics
+01-02 10:29:10.201  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8094960, reason connectToSurface
+01-02 10:29:10.201  8595  8877 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 8801281
+01-02 10:29:10.201  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8094960, reason connectToSurface(reconnect)
+01-02 10:29:10.204  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8094960, reason connectToSurface(reconnect)
+01-02 10:29:10.207  8595  8878 I CCodecBufferChannel: Using latch times for frame rendered signals - present fences not supported
+01-02 10:29:10.207  8595  8878 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+01-02 10:29:10.214  8595  8878 D CCodecConfig: no c2 equivalents for csd-1
+01-02 10:29:10.214  8595  8878 D CCodecConfig: no c2 equivalents for log-session-id
+01-02 10:29:10.214  8595  8878 D CCodecConfig: no c2 equivalents for native-window
+01-02 10:29:10.214  8595  8878 D CCodecConfig: no c2 equivalents for flags
+01-02 10:29:10.214  8595  8878 D CCodecConfig: config failed => CORRUPTED
+01-02 10:29:10.215  8595  8878 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+01-02 10:29:10.215  8595  8878 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+01-02 10:29:10.215  8595  8878 D CCodecConfig:   c2::u32 raw.size.height = 360
+01-02 10:29:10.215  8595  8878 D CCodecConfig:   c2::u32 raw.size.width = 640
+01-02 10:29:10.215  8595  8878 W Codec2Client: query -- param skipped: index = 1107298332.
+01-02 10:29:10.215  8595  8878 D CCodec  : client requested max input size 176640, which is smaller than what component recommended (6291456); overriding with component recommendation.
+01-02 10:29:10.215  8595  8878 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+01-02 10:29:10.215  8595  8878 D CCodec  : encoding statistics level = 0
+01-02 10:29:10.216  8595  8878 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t height = 360
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t level = 65536
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t max-input-size = 6291456
+01-02 10:29:10.216  8595  8878 D CCodec  :   string mime = "video/avc"
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t profile = 65536
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t width = 640
+01-02 10:29:10.216  8595  8878 D CCodec  :   Rect crop(0, 0, 639, 359)
+01-02 10:29:10.216  8595  8878 D CCodec  : }
+01-02 10:29:10.216  8595  8878 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t android._color-format = 2135033992
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t android._video-scaling = 1
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t rotation-degrees = 0
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t color-standard = 4
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t color-range = 2
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t color-transfer = 3
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t sar-height = 1
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t sar-width = 1
+01-02 10:29:10.216  8595  8878 D CCodec  :   Rect crop(0, 0, 639, 359)
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t width = 640
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t height = 360
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t max-height = 360
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t max-width = 640
+01-02 10:29:10.216  8595  8878 D CCodec  :   string mime = "video/raw"
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t android._dataspace = 259
+01-02 10:29:10.216  8595  8878 D CCodec  :   int32_t color-format = 2130708361
+01-02 10:29:10.216  8595  8878 D CCodec  : }
+01-02 10:29:10.216  8595  8878 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+01-02 10:29:10.219  8595  8799 D MediaCodec: keep callback message for reclaim
+01-02 10:29:10.219   349  8883 D C2GoldfishAvcDec: calling onInit
+01-02 10:29:10.220  8595  8878 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 10:29:10.220  8595  8878 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 10:29:10.220  8595  8878 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 10:29:10.220  8595  8878 W Codec2Client: query -- param skipped: index = 2684356609.
+01-02 10:29:10.220  8595  8878 D C2Store : Using DMABUF Heaps
+01-02 10:29:10.222  8595  8878 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+01-02 10:29:10.237  8595  8878 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] Query output surface allocator returned 0 params => BAD_INDEX (6)
+01-02 10:29:10.237  8595  8878 I CCodecBufferChannel: [c2.goldfish.h264.decoder#259] Created output block pool with allocatorID 18 => poolID 18 - OK
+01-02 10:29:10.237  8595  8878 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] Configured output block pool ids 18 => OK
+01-02 10:29:10.237  8595  8878 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-02 10:29:10.237  8595  8878 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-02 10:29:10.237  8595  8878 D Codec2Client: setOutputSurface -- generation=8801281 consumer usage=0x900
+01-02 10:29:10.245   349   378 D C2BqBuffer: local generation change 8801281 , bqId: 36915243909121 migrated buffers # 0
+01-02 10:29:10.245  8595  8878 D Codec2Client: Surface configure completed
+01-02 10:29:10.246  8595  8878 I DMABUFHEAPS: Using DMA-BUF heap named: system
+01-02 10:29:10.253   469  4177 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+01-02 10:29:10.260  8595  8799 I DMCodecAdapterFactory: Creating an asynchronous MediaCodec adapter for track type audio
+01-02 10:29:10.260   349  8883 D SimpleC2Component: Using output block pool with poolID 18 => got 18 - 0
+01-02 10:29:10.274  8595  8887 D CCodec  : allocate(c2.android.aac.decoder)
+01-02 10:29:10.276  8595  8887 I CCodec  : setting up 'default' as default (vendor) store
+01-02 10:29:10.277  8595  8887 I CCodec  : Created component [c2.android.aac.decoder]
+01-02 10:29:10.277  8595  8887 D CCodecConfig: read media type: audio/mp4a-latm
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+01-02 10:29:10.278  8595  8887 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+01-02 10:29:10.298  8595  8887 I CCodecConfig: query failed after returning 20 values (BAD_INDEX)
+01-02 10:29:10.298  8595  8887 D CCodecConfig: c2 config diff is Dict {
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 coded.aac-packaging.value = 0
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 coded.pl.level = 0
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 coded.pl.profile = 8192
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::i32 coding.drc.album-mode.value = 0
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::float coding.drc.attenuation-factor.value = 1
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::float coding.drc.boost-factor.value = 1
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::i32 coding.drc.compression-mode.value = 3
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::i32 coding.drc.effect-type.value = 3
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::float coding.drc.encoded-level.value = 0.25
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::float coding.drc.reference-level.value = -16
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 input.delay.value = 0
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   string input.media-type.value = "audio/mp4a-latm"
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 output.delay.value = 2
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::float output.drc.output-loudness.value = 0.25
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   string output.media-type.value = "audio/raw"
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 raw.channel-count.value = 1
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 raw.channel-mask.value = 0
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 raw.max-channel-count.value = 8
+01-02 10:29:10.298  8595  8887 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+01-02 10:29:10.298  8595  8887 D CCodecConfig: }
+01-02 10:29:10.303  8595  8887 I MediaCodec: MediaCodec will operate in async mode
+01-02 10:29:10.303  8595  8887 D MediaCodec: flushMediametrics
+01-02 10:29:10.303  8595  8887 D CCodec  : [c2.android.aac.decoder] buffers are bound to CCodec for this session
+01-02 10:29:10.303  8595  8887 D CCodecConfig: no c2 equivalents for log-session-id
+01-02 10:29:10.303  8595  8887 D CCodecConfig: no c2 equivalents for flags
+01-02 10:29:10.303  8595  8887 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+01-02 10:29:10.304  8595  8887 W Codec2Client: query -- param skipped: index = 1107298332.
+01-02 10:29:10.304  8595  8887 D CCodec  : encoding statistics level = 0
+01-02 10:29:10.304  8595  8887 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-album-mode = 0
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-boost-level = 127
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-cut-level = 127
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-effect-type = 3
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-encoded-target-level = -1
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-max-output-channel_count = 8
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-target-ref-level = 64
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t bitrate = 64000
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t channel-count = 1
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t channel-mask = 0
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t level = 0
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t max-input-size = 8192
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t max-output-channel-count = 8
+01-02 10:29:10.304  8595  8887 D CCodec  :   string mime = "audio/mp4a-latm"
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t profile = 2
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t sample-rate = 48000
+01-02 10:29:10.304  8595  8887 D CCodec  : }
+01-02 10:29:10.304  8595  8887 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-album-mode = 0
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-boost-level = 127
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-cut-level = 127
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-effect-type = 3
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-drc-output-loudness = -1
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-encoded-target-level = -1
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-max-output-channel_count = 8
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t aac-target-ref-level = 64
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t channel-count = 1
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t channel-mask = 0
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t max-output-channel-count = 8
+01-02 10:29:10.304  8595  8887 D CCodec  :   string mime = "audio/raw"
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t sample-rate = 48000
+01-02 10:29:10.304  8595  8887 D CCodec  :   int32_t android._config-pcm-encoding = 2
+01-02 10:29:10.304  8595  8887 D CCodec  : }
+01-02 10:29:10.304  8595  8887 I CCodecConfig: query failed after returning 20 values (BAD_INDEX)
+01-02 10:29:10.306  8595  8799 D MediaCodec: keep callback message for reclaim
+01-02 10:29:10.307  8595  8887 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 10:29:10.307  8595  8887 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 10:29:10.307  8595  8887 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 10:29:10.308  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+01-02 10:29:10.309  8595  8887 I CCodecBufferChannel: [c2.android.aac.decoder#23] Created output block pool with allocatorID 16 => poolID 28 - OK
+01-02 10:29:10.309  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] Configured output block pool ids 28 => OK
+01-02 10:29:10.311   480  8888 D SimpleC2Component: Using output block pool with poolID 28 => got 28 - 0
+01-02 10:29:10.312  8595  8799 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+01-02 10:29:10.320  8595  8891 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+01-02 10:29:10.320  8595  8891 E EGL_emulation: tid 8891: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+01-02 10:29:10.321  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8076c80, reason connectToSurface
+01-02 10:29:10.321  8595  8877 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 8801282
+01-02 10:29:10.321  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8076c80, reason connectToSurface(reconnect)
+01-02 10:29:10.321  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8076c80, reason connectToSurface(reconnect)
+01-02 10:29:10.321  8595  8877 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-02 10:29:10.321  8595  8877 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-02 10:29:10.321  8595  8877 D Codec2Client: setOutputSurface -- generation=8801282 consumer usage=0x900
+01-02 10:29:10.322   349  8886 D C2BqBuffer: local generation change 8801282 , bqId: 36915243909122 migrated buffers # 1
+01-02 10:29:10.322  8595  8877 D Codec2Client: Surface configure completed
+01-02 10:29:10.322  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8094960, reason disconnectFromSurface
+01-02 10:29:10.344   480  8888 I C2SoftAacDec: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+01-02 10:29:10.375  8595  8602 I pp.falak.player: Background young concurrent copying GC freed 953226(32MB) AllocSpace objects, 1(20KB) LOS objects, 18% free, 108MB/132MB, paused 71us,32us total 375.845ms
+01-02 10:29:10.408  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=575234, downTime=574919, deviceId=-1, source=0x1002, displayId=0, eventId=-323426424 }
+01-02 10:29:10.420  8595  8799 D MediaCodec: keep callback message for reclaim
+01-02 10:29:10.425  8595  8887 D CCodecConfig: c2 config diff is   c2::u32 raw.channel-mask.value = 4
+01-02 10:29:10.426  8595  8887 D CCodecBuffers: [c2.android.aac.decoder#23:Output[N]] popFromStashAndRegister: at 999999978667us, output format changed to AMessage(what = 0x00000000) = {
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-drc-album-mode = 0
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-drc-boost-level = 127
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-drc-cut-level = 127
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-drc-effect-type = 3
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-drc-output-loudness = -1
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-encoded-target-level = -1
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-max-output-channel_count = 8
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t aac-target-ref-level = 64
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t channel-count = 1
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t channel-mask = 4
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t max-output-channel-count = 8
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   string mime = "audio/raw"
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t sample-rate = 48000
+01-02 10:29:10.426  8595  8887 D CCodecBuffers:   int32_t android._config-pcm-encoding = 2
+01-02 10:29:10.426  8595  8887 D CCodecBuffers: }
+01-02 10:29:10.426  8595  8626 I FalakSpell: 247 ms: Object.wait:-2  <-  (not the app's code)
+01-02 10:29:10.426  8595  8877 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+01-02 10:29:10.431   336   371 I netd    : tetherGetStats() -> {[]} <0.53ms>
+01-02 10:29:10.434   336   371 I netd    : bandwidthSetGlobalAlert(2097152) <0.08ms>
+01-02 10:29:10.455  8595  8877 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 10:29:10.455  8595  8877 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 10:29:10.455  8595  8877 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 10:29:10.481  8595  8799 D MediaCodec: keep callback message for reclaim
+01-02 10:29:10.485  8595  8887 I CCodecConfig: query failed after returning 20 values (BAD_INDEX)
+01-02 10:29:10.487  8595  8887 W Codec2Client: query -- param skipped: index = 1342179345.
+01-02 10:29:10.488  8595  8887 W Codec2Client: query -- param skipped: index = 2415921170.
+01-02 10:29:10.488  8595  8887 W Codec2Client: query -- param skipped: index = 1610614798.
+01-02 10:29:10.488  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8096b70, reason connectToSurface
+01-02 10:29:10.488  8595  8877 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 8801283
+01-02 10:29:10.489  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8096b70, reason connectToSurface(reconnect)
+01-02 10:29:10.489  8595  8877 D SurfaceUtils: connecting to surface 0x7f4ad8096b70, reason connectToSurface(reconnect)
+01-02 10:29:10.489  8595  8877 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+01-02 10:29:10.489  8595  8877 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+01-02 10:29:10.489  8595  8877 D Codec2Client: setOutputSurface -- generation=8801283 consumer usage=0x900
+01-02 10:29:10.510   349  8886 D C2BqBuffer: local generation change 8801283 , bqId: 36915243909123 migrated buffers # 0
+01-02 10:29:10.510  8595  8877 D Codec2Client: Surface configure completed
+01-02 10:29:10.510  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8076c80, reason disconnectFromSurface
+01-02 10:29:10.511  8595  8877 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] MediaCodec discarded an unknown buffer
+01-02 10:29:10.511  8595  8877 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] MediaCodec discarded an unknown buffer
+01-02 10:29:10.511  8595  8877 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] MediaCodec discarded an unknown buffer
+01-02 10:29:10.511  8595  8877 D CCodecBufferChannel: [c2.goldfish.h264.decoder#259] MediaCodec discarded an unknown buffer
+01-02 10:29:10.516  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] MediaCodec discarded an unknown buffer
+01-02 10:29:10.532  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] MediaCodec discarded an unknown buffer
+01-02 10:29:10.532  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] MediaCodec discarded an unknown buffer
+01-02 10:29:10.532  8595  8887 D CCodecBufferChannel: [c2.android.aac.decoder#23] MediaCodec discarded an unknown buffer
+01-02 10:29:10.533   349  8886 D C2BqBuffer: configuring null producer: igbp_information(0)
+01-02 10:29:10.533   349  8886 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 10:29:10.533   349  8886 I GoldfishComponentStore: in ~ComponentModule
+01-02 10:29:10.533   349  8886 I GoldfishComponentStore: unloading dll
+01-02 10:29:10.533  8595  8877 D SurfaceUtils: disconnecting from surface 0x7f4ad8096b70, reason disconnectFromSurface
+01-02 10:29:10.534  8595  8878 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 10:29:10.537  8595  8877 D MediaCodec: flushMediametrics
+01-02 10:29:10.545  8595  8877 D MediaCodec: flushMediametrics
+01-02 10:29:10.545  8595  8877 W MediaCodec: no metrics handle found
+01-02 10:29:10.682   480   894 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 10:29:10.682   480   894 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 10:29:10.682  8595  8887 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+01-02 10:29:10.684  8595  8887 D MediaCodec: flushMediametrics
+01-02 10:29:10.684  8595  8887 D MediaCodec: flushMediametrics
+01-02 10:29:10.684  8595  8887 W MediaCodec: no metrics handle found
+01-02 10:29:10.707  8595  8626 I FalakSpell: 302 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:11.030  8595  8626 I FalakSpell: 307 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:11.152  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=575978, downTime=575978, deviceId=-1, source=0x1002, displayId=0, eventId=-971952379 }
+01-02 10:29:11.265  8595  8628 D EGL_emulation: app_time_stats: avg=151.83ms min=67.49ms max=252.03ms count=7
+01-02 10:29:11.508  8595  8601 I pp.falak.player: JIT allocated 82KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+01-02 10:29:11.508  8595  8601 I pp.falak.player: Compiler allocated 16MB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+01-02 10:29:11.531  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=576357, downTime=575978, deviceId=-1, source=0x1002, displayId=0, eventId=-126218549 }
+01-02 10:29:11.813  8595  8626 I FalakSpell: 232 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:12.044  8595  8626 I FalakSpell: 223 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:12.173  8595  8802 I pp.falak.player: IncrementDisableThreadFlip blocked for 25.747ms
+01-02 10:29:12.248  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=577074, downTime=577074, deviceId=-1, source=0x1002, displayId=0, eventId=-733946381 }
+01-02 10:29:12.367  8595  8628 D EGL_emulation: app_time_stats: avg=120.04ms min=61.99ms max=193.61ms count=9
+01-02 10:29:12.444  8595  8602 I pp.falak.player: Background young concurrent copying GC freed 770925(24MB) AllocSpace objects, 21(1688KB) LOS objects, 13% free, 115MB/132MB, paused 28.119ms,73us total 301.067ms
+01-02 10:29:12.617  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=577443, downTime=577074, deviceId=-1, source=0x1002, displayId=0, eventId=-653853100 }
+01-02 10:29:13.052  8595  8626 I FalakSpell: 253 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:13.333  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=578158, downTime=578158, deviceId=-1, source=0x1002, displayId=0, eventId=-820429321 }
+01-02 10:29:13.404   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:29:13.473  8595  8628 D EGL_emulation: app_time_stats: avg=121.79ms min=56.03ms max=153.09ms count=9
+01-02 10:29:13.552  8595  8602 I pp.falak.player: Background young concurrent copying GC freed 670865(21MB) AllocSpace objects, 0(0B) LOS objects, 8% free, 121MB/132MB, paused 61us,32us total 413.973ms
+01-02 10:29:13.773  8595  8626 I FalakSpell: 260 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:13.782  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=578608, downTime=578158, deviceId=-1, source=0x1002, displayId=0, eventId=-848763396 }
+01-02 10:29:14.013  8595  8626 I FalakSpell: 224 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:14.287  8595  8626 I FalakSpell: 260 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:14.330  8595  8602 I pp.falak.player: Background young concurrent copying GC freed 623094(17MB) AllocSpace objects, 0(0B) LOS objects, 10% free, 118MB/132MB, paused 51us,32us total 173.923ms
+01-02 10:29:14.479  8595  8628 D EGL_emulation: app_time_stats: avg=125.36ms min=72.79ms max=154.79ms count=8
+01-02 10:29:14.517  8595  8626 I FalakSpell: 211 ms: HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:15.266  8595  8881 D BufferPoolAccessor2.0: bufferpool2 0x7f4be86650e8 : 0(0 size) total buffers - 0(0 size) used buffers - 6/10 (recycle/alloc) - 3/3 (fetch/transfer)
+01-02 10:29:15.266  8595  8881 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+01-02 10:29:15.334   480   832 D BufferPoolAccessor2.0: bufferpool2 0x78456e23c288 : 0(0 size) total buffers - 0(0 size) used buffers - 0/2 (recycle/alloc) - 2/2 (fetch/transfer)
+01-02 10:29:15.334   480   832 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+01-02 10:29:15.365  8595  8602 I pp.falak.player: Background concurrent copying GC freed 2015634(66MB) AllocSpace objects, 5(148KB) LOS objects, 19% free, 98MB/122MB, paused 32us,23us total 242.972ms
+01-02 10:29:15.395   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:29:15.514   518   595 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:29:15.515   518   547 D OomAdjuster: Not killing cached processes
+01-02 10:29:15.515   518   595 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:29:15.516  8595  8595 I FalakHot: == classic-phone-scroll: main thread busy (>100 ms at a time) for about 14220 ms, 711 samples
+01-02 10:29:15.516  8595  8595 I FalakHot:   596 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   51 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   9 × Object.wait:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   8 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   6 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   4 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:29:15.516  8595  8595 I FalakHot:   2 × Thread.nativeCreate:-2  <-  Stats$beat$1.run:24
+01-02 10:29:15.516  8595  8595 I FalakHot:   2 × Choreographer$FrameData.setInCallback:1144  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × GraphicsLayerV29.<init>:1  <-  ShellKt$$ExternalSyntheticLambda12.invoke:20
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × ArrayDeque.getSize:1  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × AbstractSharedFlow.freeSlot:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × Log.println_native:-2  <-  (not the app's code)
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:29:15.516  8595  8595 I FalakHot:   1 × TapGestureDetectorKt.awaitFirstDown$default:1  <-  (not the app's code)
+01-02 10:29:15.517   518   537 I ActivityManager: Broadcast completed: result=0
+01-02 10:29:15.931  8595  8628 D EGL_emulation: app_time_stats: avg=477.73ms min=56.05ms max=1253.50ms count=3
+01-02 10:29:16.266  8595  8881 D BufferPoolAccessor2.0: bufferpool2 0x7f4be865d658 : 0(0 size) total buffers - 0(0 size) used buffers - 10/15 (recycle/alloc) - 5/6 (fetch/transfer)
+01-02 10:29:16.267  8595  8881 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+01-02 10:29:16.307  8595  8602 I pp.falak.player: Background young concurrent copying GC freed 744643(21MB) AllocSpace objects, 10(200KB) LOS objects, 12% free, 107MB/122MB, paused 75us,16us total 115.322ms
+01-02 10:29:16.563   518   595 D ActivityManager: freezer override set to true
+01-02 10:29:16.565   518   595 D ActivityManager: freezer override set to false
+--------- beginning of kernel
+01-02 10:29:16.797     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8918 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

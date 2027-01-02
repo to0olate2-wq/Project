@@ -1,0 +1,163 @@
+--------- beginning of main
+01-02 10:23:00.265  5831  6491 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:4 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 205 [CONTEXT service_id=218 ]
+--------- beginning of system
+01-02 10:23:00.279   518  2320 D ActivityManager: freezer override set to true
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1108 com.android.bluetooth for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1861 com.android.keychain for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1424 com.android.carrierconfig for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 2379 com.android.localtransport for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1971 com.android.carrierdefaultapp for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1678 com.android.printspooler for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1773 com.google.android.googlesdksetup for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 1317 com.android.cellbroadcastreceiver for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 3373 com.google.android.onetimeinitializer for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 3215 com.google.android.webview:webview_service for 19
+01-02 10:23:00.279   518  2320 D ActivityManager: sync unfroze 2323 com.android.imsserviceentitlement for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 3511 com.android.camera2 for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 3560 com.android.dynsystem for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 3603 com.android.dynsystem:dynsystem for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 2448 com.android.externalstorage for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 1939 com.android.providers.calendar for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 4207 com.android.emergency for 19
+01-02 10:23:00.280   518  2320 D ActivityManager: sync unfroze 3252 com.android.traceur for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 1277 com.google.android.cellbroadcastreceiver for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 4226 com.google.android.healthconnect.controller for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 4225 com.google.android.gms.ui for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 2722 com.google.android.apps.wallpaper for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 2417 com.google.android.documentsui for 19
+01-02 10:23:00.282   518  2320 D ActivityManager: sync unfroze 1750 com.google.android.apps.youtube.music for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 5524 com.google.android.webview for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 4228 com.google.android.marvin.talkback for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 3815 com.google.android.projection.gearhead:shared for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 2557 com.google.android.deskclock for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 2733 com.google.android.tts for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 5060 com.google.android.googlequicksearchbox for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 2182 com.google.android.partnersetup for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 1768 com.google.android.youtube for 19
+01-02 10:23:00.283   518  2320 D ActivityManager: sync unfroze 1048 com.android.settings for 19
+01-02 10:23:00.284   518  2320 D ActivityManager: sync unfroze 3834 com.google.android.rkpdapp for 19
+01-02 10:23:00.291   518  2320 D ActivityManager: freezer override set to false
+01-02 10:23:00.308  5060  5074 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10131; state: ENABLED
+01-02 10:23:00.312  4225  4225 I ChimeraModuleLdr: Module config changed, forcing restart due to module com.google.android.gms.core_download
+01-02 10:23:00.312  4225  4225 I Process : Sending signal. PID: 4225 SIG: 9
+01-02 10:23:00.337  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=205162, downTime=205162, deviceId=-1, source=0x1002, displayId=0, eventId=-740448825 }
+01-02 10:23:00.352   518  2315 I ActivityManager: Process com.google.android.gms.ui (pid 4225) has died: cch+95 CEM 
+01-02 10:23:00.353   518   549 I libprocessgroup: Successfully killed process cgroup uid 10132 pid 4225 in 0ms
+01-02 10:23:00.367  6309  6309 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+01-02 10:23:00.374   337   337 I Zygote  : Process 4225 exited due to signal 9 (Killed)
+01-02 10:23:00.417  6309  6346 D EGL_emulation: app_time_stats: avg=3859.02ms min=3859.02ms max=3859.02ms count=1
+01-02 10:23:00.506   518   608 D ActivityManager: freezing 3780 com.google.android.gm
+01-02 10:23:00.803  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=205626, downTime=205162, deviceId=-1, source=0x1002, displayId=0, eventId=-466893882 }
+01-02 10:23:00.831  1464  1464 V ContactsProvider: Scheduled notifyChange started.
+01-02 10:23:00.836  1020  1020 D BluetoothPbapService:  onChange on contact uri 
+01-02 10:23:00.892  1020  6614 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+01-02 10:23:00.908  5831  6468 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:9 exec_start_elapsed_seconds: 205 [CONTEXT service_id=218 ]
+01-02 10:23:00.910  5831  5883 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:9 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 205 [CONTEXT service_id=218 ]
+01-02 10:23:01.417   518   608 D ActivityManager: freezing 2015 com.google.android.as.oss
+01-02 10:23:01.443  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=206268, downTime=206268, deviceId=-1, source=0x1002, displayId=0, eventId=-700440176 }
+01-02 10:23:01.540  6309  6346 D EGL_emulation: app_time_stats: avg=217.91ms min=85.03ms max=642.38ms count=5
+01-02 10:23:01.816  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=206637, downTime=206268, deviceId=-1, source=0x1002, displayId=0, eventId=-513779527 }
+01-02 10:23:01.839   518   599 D OomAdjuster: Not killing cached processes
+01-02 10:23:01.868   518  2315 W JobScheduler: Job didn't exist in JobStore: e1f8227 #u0a155/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+01-02 10:23:02.575  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=207401, downTime=207401, deviceId=-1, source=0x1002, displayId=0, eventId=-882336381 }
+01-02 10:23:02.744  6309  6346 D EGL_emulation: app_time_stats: avg=170.13ms min=87.48ms max=334.78ms count=7
+01-02 10:23:02.862   518   766 D ConnectivityService: releasing NetworkRequest [ REQUEST id=140, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+01-02 10:23:02.862   518   766 I ConnectivityService: Update capabilities for net 100 : -FOREGROUND
+01-02 10:23:02.871   336   371 I netd    : networkSetPermissionForNetwork(100, 1) <6.23ms>
+01-02 10:23:02.987  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=207798, downTime=207401, deviceId=-1, source=0x1002, displayId=0, eventId=-514301623 }
+01-02 10:23:03.009   518  2320 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-02 10:23:03.009   518  2320 D PackageManager: Clear ephemeral installer activity
+01-02 10:23:03.030   518  2320 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-02 10:23:03.030   518  2320 D PackageManager: Clear ephemeral installer activity
+01-02 10:23:03.355  5887  6627 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+01-02 10:23:03.366  5887  6627 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+01-02 10:23:03.367   834   834 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 10:23:03.372  5887  6627 I GmsDebugLogger: [73] 1801
+01-02 10:23:03.374  5887  6627 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+01-02 10:23:03.375  5887  6627 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-02 10:23:03.377  5887  6627 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+01-02 10:23:03.377  5887  6627 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-02 10:23:03.379  5887  6625 W Vision  : Request for optional module download of ocr failed. Request again.
+01-02 10:23:03.380  5887  6625 W Vision  : Would have logged:
+01-02 10:23:03.380  5887  6625 W Vision  : # dsae@37884fe7
+01-02 10:23:03.380  5887  6625 I Vision  : Schedule retrying download ocr at 208206 with backoff 20 seconds
+01-02 10:23:03.576   157  6530 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+01-02 10:23:03.638  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=208465, downTime=208465, deviceId=-1, source=0x1002, displayId=0, eventId=-357501816 }
+01-02 10:23:03.678  6309  6309 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-02 10:23:03.964  6309  6346 D EGL_emulation: app_time_stats: avg=239.25ms min=106.98ms max=628.63ms count=5
+01-02 10:23:03.967  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=208793, downTime=208465, deviceId=-1, source=0x1002, displayId=0, eventId=-803594386 }
+01-02 10:23:04.018  1044  1044 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+01-02 10:23:04.039  1044  1044 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 10:23:04.040   834   834 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-02 10:23:04.047   840   997 I PermissionControllerServiceImpl: Updating user sensitive for uid 10155
+01-02 10:23:04.054   518   620 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-02 10:23:04.069  1020  1020 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-02 10:23:04.073  1020  1020 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-02 10:23:04.087   834   911 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-02 10:23:04.122   834   911 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-02 10:23:04.134   834   911 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-02 10:23:04.138   834   911 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-02 10:23:04.138   834   911 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-02 10:23:04.138   834   911 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+01-02 10:23:04.138   834   911 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-02 10:23:04.138   834   911 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-02 10:23:04.139   834   911 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-02 10:23:04.140   834   911 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-02 10:23:04.140   834   911 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-02 10:23:04.144  1044  1342 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+01-02 10:23:04.152   518   546 E system_server: No package ID 7f found for resource ID 0x7f080107.
+01-02 10:23:04.152   518   546 E system_server: No package ID 7f found for resource ID 0x7f150560.
+01-02 10:23:04.158  1626  1626 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+01-02 10:23:04.162  1626  3889 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+01-02 10:23:04.162  1626  3889 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+01-02 10:23:04.292  1059  1975 D EGL_emulation: app_time_stats: avg=9995.85ms min=9995.85ms max=9995.85ms count=1
+01-02 10:23:04.521  4224  4337 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@f1eba24
+01-02 10:23:04.588  5831  6521 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+01-02 10:23:04.600  5831  6521 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+01-02 10:23:04.661  5831  5873 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-02 10:23:04.662  5831  5873 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-02 10:23:04.674  5887  5934 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-02 10:23:04.684  5887  5934 I Icing   : Indexing done com.google.android.gms-apps
+01-02 10:23:04.706  5887  5934 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+01-02 10:23:04.711  5887  5934 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+01-02 10:23:05.000  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=209825, downTime=209825, deviceId=-1, source=0x1002, displayId=0, eventId=-682475410 }
+01-02 10:23:05.002  6309  6346 D EGL_emulation: app_time_stats: avg=145.53ms min=92.14ms max=165.26ms count=7
+01-02 10:23:05.332  5831  5831 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+01-02 10:23:05.362   834   834 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-02 10:23:05.430  1059  1059 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=210256, downTime=209825, deviceId=-1, source=0x1002, displayId=0, eventId=-556237330 }
+01-02 10:23:05.719   518   608 D ActivityManager: freezing 5624 com.google.android.settings.intelligence
+01-02 10:23:05.719   518   608 D ActivityManager: freezing 1552 com.google.android.apps.wellbeing
+01-02 10:23:05.720   518   608 D ActivityManager: freezing 3694 com.google.android.configupdater
+01-02 10:23:05.720   518   608 D ActivityManager: freezing 2214 android.process.media
+01-02 10:23:06.141  6309  6346 D EGL_emulation: app_time_stats: avg=142.25ms min=128.90ms max=157.58ms count=8
+01-02 10:23:06.402   518   608 D ActivityManager: freezing 3063 com.google.android.gms.unstable
+01-02 10:23:06.892   518  1844 D OomAdjuster: Not killing cached processes
+01-02 10:23:07.188   518  1844 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-02 10:23:07.189   518  1844 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-02 10:23:07.189  6309  6309 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 7160 ms, 358 samples
+01-02 10:23:07.189  6309  6309 I FalakHot:   243 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-02 10:23:07.189  6309  6309 I FalakHot:   54 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-02 10:23:07.189  6309  6309 I FalakHot:   11 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-02 10:23:07.189  6309  6309 I FalakHot:   4 × AssetManager.nativeOpenAsset:-2  <-  SunTimes.table:21
+01-02 10:23:07.189  6309  6309 I FalakHot:   4 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × ShellKt.MoreDots-iPRSM58:1  <-  ShellKt.MoreDots-iPRSM58:1
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × Object.wait:-2  <-  (not the app's code)
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × FlowKt.first:1  <-  CardsKt.PosterCard-UcWoP3I:659
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × -Collections.resolveLineHeightInPx-o2QH7mI:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × NodeKindKt.calculateNodeKindSetFromIncludingDelegates:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:36
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × -Requests.getAllowInexactSize:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × SemanticsPropertiesKt.setSelected:1  <-  CinemaKt$$ExternalSyntheticLambda9.invoke:36
+01-02 10:23:07.189  6309  6309 I FalakHot:   1 × Display.getRefreshRate:1092  <-  ArrangeUiKt$GroupMenu$2.invoke:2854
+01-02 10:23:07.189   518   537 I ActivityManager: Broadcast completed: result=0
+01-02 10:23:07.653  6309  6346 D EGL_emulation: app_time_stats: avg=500.98ms min=95.51ms max=1288.81ms count=3
+01-02 10:23:08.206   518  1844 D ActivityManager: freezer override set to true
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 2214 android.process.media for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 3694 com.google.android.configupdater for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 1552 com.google.android.apps.wellbeing for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 5624 com.google.android.settings.intelligence for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 3780 com.google.android.gm for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 2015 com.google.android.as.oss for 19
+01-02 10:23:08.206   518  1844 D ActivityManager: sync unfroze 3063 com.google.android.gms.unstable for 19
+01-02 10:23:08.212   518  1844 D ActivityManager: freezer override set to false
