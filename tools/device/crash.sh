@@ -11,15 +11,19 @@ PKG=app.falak.player
 mkdir -p "$OUT"
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/crash.txt"; }
 
+adb shell am force-stop $PKG
 log "crash check ($FORM, Android $(adb shell getprop ro.build.version.release))"
 adb shell am start -n $PKG/app.falak.player.ui.MainActivity > /dev/null
 sleep 8
+# (12.6) Started afresh, and the seed page in a task of its own: after the walks Android only brought the app's task to the
+# front ("intent has been delivered"), no signal was sent, and the check said "no details" for versions on end.
 pid=$(adb shell pidof $PKG | tr -d '\r')
 log "app running as pid $pid; sending it SIGABRT"
-adb shell am start -n $PKG/.BenchSeedActivity --ei crash 6 > /dev/null
+adb shell am start -f 0x18000000 -n $PKG/.BenchSeedActivity --ei crash 6
 sleep 6
 log "after the signal: $(adb shell pidof $PKG | tr -d '\r') (was $pid)"
 adb logcat -d -b crash > "$OUT/crash-buffer.txt"
+[ "$(adb shell pidof $PKG | tr -d '\r')" = "$pid" ] && log "!! the app was not stopped: this check says nothing"
 log "crash part of the system log: $(wc -l < "$OUT/crash-buffer.txt") lines, $(grep -c 'DEBUG' "$OUT/crash-buffer.txt") from the crash dump"
 adb shell dumpsys activity exit-info $PKG 2>/dev/null | head -40 > "$OUT/exit-info.txt"
 # (Not cleared: the crash part of the log is what the app reads on this start.)

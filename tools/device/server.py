@@ -58,6 +58,13 @@ def live_streams():
                         "added": str(now - sid * 600), "category_id": str(gi + 1), "tv_archive": 1 if sid % 7 == 0 else 0,
                         "tv_archive_duration": 3 if sid % 7 == 0 else 0})
             sid += 1
+    # (12.5) Channels named after what they show, with no guide: on now, later, and with a time that doesn't say whose it is.
+    at = lambda h: time.strftime("%Y-%m-%d %H:%M", time.gmtime(now + h * 3600))
+    for k, name in enumerate(["PPV 01 | Arsenal vs Chelsea", "PPV 02 | Stonebridge vs Marlow Town @ %s GMT" % at(-0.95), "PPV 03 | Northgate vs Ferry Rovers @ %s GMT" % at(5),
+                              "PPV 04 | Delta Hawks @ Summit Wolves 19:30", "PPV 05 | No event"]):
+        out.append({"num": sid, "name": name, "stream_type": "live", "stream_id": sid, "stream_icon": "", "epg_channel_id": "",
+                    "added": str(now - sid * 600), "category_id": str(next(i for i, g in enumerate(LIVE_GROUPS) if g.endswith("US | Sports")) + 1), "tv_archive": 0, "tv_archive_duration": 0})
+        sid += 1
     return out
 
 
@@ -124,6 +131,21 @@ if SCALE > 1:
         return out
 
 LIVE, FILMS, SERIES = live_streams(), films(), series_list()
+# ARABIC=1 (12.6): most names and programmes in Arabic, long ones too, as the owner's list has them (writing them costs
+# a device more than English: joined letters, and a long one is cut again by hand).
+ARABIC = os.environ.get("ARABIC") == "1"
+AR = ["الفيل", "والبحر", "الجزء", "الثاني", "ليالي", "القاهرة", "مغامرات", "في", "المدينة", "القديمة", "حكاية", "الطريق", "الأخير", "نجوم", "الصحراء", "رسالة", "من", "الشمال", "أصدقاء", "الحارة"]
+
+
+def arabic(n):
+    return " ".join(AR[(n * 7 + k * (3 + n % 5)) % len(AR)] for k in range(2 + n % 6))
+
+
+if ARABIC:
+    for kind, items in (("قناة ", LIVE), ("", FILMS), ("مسلسل ", SERIES)):
+        for k, x in enumerate(items):
+            if k % 4 and "#####" not in x["name"]:
+                x["name"] = "%s%s %d" % (kind, arabic(k), k)
 print("catalog: %d live, %d films, %d series" % (len(LIVE), len(FILMS), len(SERIES)), flush=True)
 
 
@@ -175,7 +197,7 @@ def xmltv():
                 title = TITLES[(sid + i) % len(TITLES)]
                 cat = "Movie"
             else:
-                title = "Programme %d" % (i + 1)
+                title = "Programme %d" % (i + 1) if not ARABIC else arabic(sid + i)
                 cat = "Entertainment"
             stop = t + timedelta(minutes=30 if i % 4 else 60)
             out.append('<programme start="%s" stop="%s" channel="ch%d"><title>%s</title><desc>What is on: a made-up programme for the device check.</desc><category>%s</category></programme>'
@@ -330,6 +352,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/(live|movie|series)/u/p/(\d+)\.(\w+)$", path)
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
+            # (12.6) REFUSE=1: two channels the provider won't give (the app then looks for the same one elsewhere).
+            if kind == "live" and os.environ.get("REFUSE") and sid in (57, 58):
+                return self.send_error(401)
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live" and os.environ.get("PACE"):
@@ -360,7 +385,13 @@ class Handler(BaseHTTPRequestHandler):
             with open(fn, "rb") as f:
                 f.seek(random.randrange(int(size * 0.7) // 188) * 188)
                 began, sent = time.time(), 0
+                # JITTER=1 (stalls.py): a line that hiccups: nothing comes for a moment every now and then, then what is due.
+                hiccups = random.Random(sid) if os.environ.get("JITTER") else None
+                still = began + hiccups.uniform(6, 14) if hiccups else 0
                 while True:
+                    if hiccups and time.time() > still:
+                        time.sleep(hiccups.choice((0.8, 1.2, 1.6, 2.2, 3.0)))
+                        still = time.time() + hiccups.uniform(6, 14)
                     due = int((time.time() - began + 0.5) * rate)
                     if due > sent:
                         chunk = f.read(due - sent)
