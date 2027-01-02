@@ -349,7 +349,8 @@ internal object SmallPictures {
 
     /** [p] starts: any other stops (its provider's connection is free at once). */
     fun playing(p: Player) {
-        stop(except = p)
+        // (Its picture goes now, with its page or its row: the surface first, LetGo.)
+        others(p).forEach { runCatching { LetGo.stop(it) } }
         on += p
     }
 
@@ -358,10 +359,15 @@ internal object SmallPictures {
         on -= p
     }
 
-    /** Stops them all but [except] (and one the full player took over: that is its own now). */
+    /**
+     * Stops them all but [except] (and one the full player took over: that is its own now). The full player opens over their
+     * page: they stay where they are under it, so only "stop" is said, and nothing waits (12.6).
+     */
     fun stop(except: Player? = null) {
-        on.filter { it !== except && !PreviewHandoff.isGone(it) }.forEach { runCatching { LetGo.stop(it) } }
+        others(except).forEach { runCatching { it.stop() } }
     }
+
+    private fun others(p: Player?) = on.filter { it !== p && !PreviewHandoff.isGone(it) }
 }
 
 /**
@@ -625,7 +631,7 @@ internal object PreviewHandoff {
                 frameFor = id
                 at = android.os.SystemClock.uptimeMillis()
             }
-            handOver(l) ?: LetGo.stop(l.player)
+            handOver(l) ?: l.player.stop()
             then(rect)
         }
         if (sv == null || sv.width <= 0 || sv.height <= 0 || !sv.holder.surface.isValid) {
