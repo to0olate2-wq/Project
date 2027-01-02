@@ -22,6 +22,7 @@ MEDIA = sys.argv[1] if len(sys.argv) > 1 else "media"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8080
 HOST = "http://10.0.2.2:%d" % PORT  # the emulator's name for this machine
 PICS = 60
+FIRST = {}
 STREAMS = {}  # the live channels being sent now, by connection
 
 LIVE_GROUPS = ["##### UK #####", "UK | Entertainment", "UK | Sports", "UK | News", "UK | Kids", "UK | Movies",
@@ -353,6 +354,25 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
             # (12.6) REFUSE=1: two channels the provider won't give (the app then looks for the same one elsewhere).
+            # ONE=1 (audit): one connection at a time, as many providers: a second one is refused while the first is still open.
+            if kind == "live" and os.environ.get("ONE"):
+                others = [k for k in list(STREAMS) if k != id(self)]
+                if others:
+                    sys.stderr.write("REFUSED %d while %s is open\n" % (sid, " ".join(str(STREAMS.get(k)) for k in others)))
+                    return self.send_error(403)
+            # VLCONLY=1 (stage 1, vlc.py): channels in a format only VLC reads; one stops with its connection open; one is refused at first.
+            if kind == "live" and os.environ.get("VLCONLY"):
+                if sid in (57, 58):
+                    return self.send_error(403)
+                if sid == 65:
+                    who = self.headers.get("User-Agent", "")
+                    first = FIRST.setdefault(sid, time.time())
+                    if time.time() - first > 150:
+                        first = FIRST[sid] = time.time()
+                    if time.time() - first < 20:
+                        return self.send_error(403)
+                if sid in (59, 61, 63):
+                    return self.send_asf(6 if sid == 63 else 0)
             if kind == "live" and os.environ.get("REFUSE") and sid in (57, 58):
                 return self.send_error(401)
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
@@ -393,6 +413,40 @@ class Handler(BaseHTTPRequestHandler):
                         time.sleep(hiccups.choice((0.8, 1.2, 1.6, 2.2, 3.0)))
                         still = time.time() + hiccups.uniform(6, 14)
                     due = int((time.time() - began + 0.5) * rate)
+                    if due > sent:
+                        chunk = f.read(due - sent)
+                        if not chunk:
+                            return
+                        self.wfile.write(chunk)
+                        sent += len(chunk)
+                    time.sleep(0.04)
+        except OSError:
+            pass
+        finally:
+            STREAMS.pop(id(self), None)
+
+    def send_asf(self, stop):
+        """A Windows Media stream at its own speed; after [stop] seconds nothing more comes, the connection left open."""
+        fn = os.path.join(MEDIA, "live.asf")
+        rate = os.path.getsize(fn) / 120.0
+        self.send_response(200)
+        self.send_header("Content-Type", "video/x-ms-asf")
+        self.end_headers()
+        STREAMS[id(self)] = -1
+        try:
+            with open(fn, "rb") as f:
+                began, sent = time.time(), 0
+                while True:
+                    t = time.time() - began
+                    if stop and t > stop:
+                        time.sleep(0.5)
+                        if t > 90:
+                            return
+                        import select
+                        if select.select([self.connection], [], [], 0)[0]:
+                            return
+                        continue
+                    due = int((t + 3) * rate)
                     if due > sent:
                         chunk = f.read(due - sent)
                         if not chunk:
