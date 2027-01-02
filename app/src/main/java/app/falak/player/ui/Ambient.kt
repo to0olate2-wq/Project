@@ -62,7 +62,7 @@ fun ambientSlides(movies: List<Channel>, series: List<Channel>, backdrops: Map<S
 
 private fun noteFor(ch: Channel): String = listOfNotNull(
     if (ch.kind == Kind.SERIES) "Series" else "Film",
-    ch.group.takeIf { it.isNotBlank() },
+    app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() },
 ).joinToString("  ·  ")
 
 /**

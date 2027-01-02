@@ -628,7 +628,7 @@ internal fun PlayerActivity.updateTopBar() {
             now?.shownTitle?.takeIf { PlayerInfo.NOW in info },
             left?.takeIf { PlayerInfo.LEFT in info && it > 0 }?.let { "$it min left" },
             next?.takeIf { PlayerInfo.NEXT in info }?.let { "Next: ${it.title}" },
-        ).joinToString("  ·  ").ifEmpty { ch.group }
+        ).joinToString("  ·  ").ifEmpty { app.falak.player.data.GroupFolders.plain(ch.group) }
     } else {
         val p = player ?: playerView.player
         val dur = p?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }

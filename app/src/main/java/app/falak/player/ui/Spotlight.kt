@@ -181,7 +181,7 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long) {
             if (current != null) {
                 "${ch.name}   ·   ${time.format(java.util.Date(current.start))} – ${time.format(java.util.Date(current.stop))}   ·   ${minutesLeft(current, now)}"
             } else {
-                ch.group.ifBlank { " " }
+                app.falak.player.data.GroupFolders.plain(ch.group).ifBlank { " " }
             },
         )
         if (current != null) {
@@ -226,7 +226,7 @@ private fun TitleSpot(ch: Channel, details: VodInfo?, watch: Watch? = null) {
         val meta = listOfNotNull(
             ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
             details?.year?.takeIf { it.isNotBlank() }?.take(4),
-            (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: ch.group.takeIf { it.isNotBlank() }),
+            (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() }),
             details?.duration?.takeIf { it.isNotBlank() },
             ch.info.takeIf { it.isNotBlank() },
         ).joinToString("   ·   ")

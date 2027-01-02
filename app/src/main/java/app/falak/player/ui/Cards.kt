@@ -292,7 +292,7 @@ fun ChannelCard(
         }
         Text(
             // (A plain card is narrow: what's on, without the time left, which its line under the logo shows.)
-            current?.let { p -> if (plain) p.title else "${p.title}  ·  ${minutesLeft(p, now)}" } ?: if (plain) "" else ch.group,
+            current?.let { p -> if (plain) p.title else "${p.title}  ·  ${minutesLeft(p, now)}" } ?: if (plain) "" else app.falak.player.data.GroupFolders.plain(ch.group),
             style = MaterialTheme.typography.labelSmall,
             color = Muted,
             maxLines = 1,

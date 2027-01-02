@@ -117,7 +117,7 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             item(key = "head") {
                 TitleHead(
                     stage,
-                    kicker = ch.group.ifBlank { "Film" },
+                    kicker = app.falak.player.data.GroupFolders.plain(ch.group).ifBlank { "Film" },
                     name = ch.name,
                     meta = listOfNotNull(
                         info?.year?.takeIf { it.isNotBlank() },

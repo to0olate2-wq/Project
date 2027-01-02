@@ -74,6 +74,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -138,21 +139,31 @@ internal class GlassStage {
 
     /** The one playing behind, once it does. */
     var playing by mutableStateOf<Channel?>(null)
+
+    /** (12.6) Why the one behind doesn't play, or null. */
+    var trouble by mutableStateOf<String?>(null)
 }
 
 /**
  * The channel playing on a Glass page: [ch] after [dwellMs] on it, and the one before goes on until then (the other looks'
  * small pictures go black as the remote moves). What was left playing small as the full player closed goes on here
- * ([onTaken]), so on this page there is no small window in the corner.
+ * ([onTaken]), so on this page there is no small window in the corner. [from]: the playlist open (null: not read yet).
  */
 @Composable
-internal fun rememberStagePicture(vm: LibraryViewModel, ch: Channel?, on: Boolean, dwellMs: Long, onTaken: (Channel) -> Unit): MutableState<Channel?> {
+internal fun rememberStagePicture(from: String?, ch: Channel?, on: Boolean, dwellMs: Long, onTaken: (Channel) -> Unit): MutableState<Channel?> {
     val playing = remember { mutableStateOf<Channel?>(null) }
     val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
     val taken by rememberUpdatedState(onTaken)
-    LaunchedEffect(mini, on) {
+    // (12.6) The app opened afresh: its playlist is read a moment after the page is there. Asked only once, the page stayed on a
+    // logo, waiting for a small window that no one showed.
+    LaunchedEffect(mini, on, from) {
         val m = mini ?: return@LaunchedEffect
-        if (!on || m.playlistId != vm.playlist?.id) return@LaunchedEffect
+        if (!on || from == null) return@LaunchedEffect
+        if (m.playlistId != from) {
+            // Another playlist's channel.
+            MiniPlayerState.close()
+            return@LaunchedEffect
+        }
         // (A frame without a picture: the same channel starts anew; its last player went with the full player.)
         playing.value = null
         withFrameNanos { }
@@ -196,6 +207,7 @@ internal fun GlassBackdrop(vm: LibraryViewModel, stage: GlassStage, level: Strin
                 modifier = Modifier.fillMaxSize().background(Color.Black),
                 bare = true,
                 cover = { quiet(playing) },
+                onTrouble = { stage.trouble = it },
             )
         } else {
             quiet(stage.about)
@@ -230,10 +242,11 @@ internal fun glassTabs(
     most: Int = 24,
 ): List<GlassTab> {
     val names = LinkedHashSet<String>()
-    names += lately.filter { it in groups }
+    // (12.6) A playlist's own headings ("##### UK #####") aren't groups to open; the one open stays whatever it is.
+    names += lately.filter { it in groups && !isDividerName(it) }
     for (g in groups) {
         if (names.size >= most) break
-        names += g
+        if (!isDividerName(g)) names += g
     }
     if (selected != null && first.none { it.key == selected } && selected in groups) names += selected
     return first + names.map { GlassTab(it, title(it), it in locked) }
@@ -420,7 +433,7 @@ internal fun GlassLive(
     // Along the groups the channel playing goes on, whatever the first of each is.
     val about = if (onTabs || (!here && stage.playing != null && focusedId == null)) stage.playing ?: rows.getOrNull(at) else rows.getOrNull(at)
     val taken = remember { mutableStateOf<String?>(null) }
-    val playing = rememberStagePicture(vm, about.takeIf { taken.value == null || it?.id == taken.value }, livePreview, GLASS_REST_MS) { c ->
+    val playing = rememberStagePicture(vm.playlist?.id, about.takeIf { taken.value == null || it?.id == taken.value }, livePreview, GLASS_REST_MS) { c ->
         focusedId = c.id
         taken.value = c.id
     }
@@ -439,13 +452,18 @@ internal fun GlassLive(
         onDispose {
             stage.playing = null
             stage.about = null
+            stage.trouble = null
         }
     }
 
     val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
     val time = rememberTimeFormat()
-    Column(Modifier.fillMaxSize().padding(bottom = 20.dp), verticalArrangement = Arrangement.Bottom) {
-        GlassWords(about, epg, now)
+    // (12.6) The groups open over it: the page's words showed through between theirs.
+    Column(
+        Modifier.fillMaxSize().padding(bottom = 20.dp).graphicsLayer { alpha = if (covered) 0f else 1f },
+        verticalArrangement = Arrangement.Bottom,
+    ) {
+        GlassWords(about, epg, now, stage.trouble?.takeIf { stage.playing != null && stage.playing?.id == about?.id })
         Spacer(Modifier.height(10.dp))
         GlassTabs(
             tabs, selected, onAll = onGroups, onPick = onGroup, onRest = onGroupRest, onOptions = onOptions, side = 0.dp,
@@ -530,7 +548,7 @@ internal fun GlassLive(
 
 /** What's on [ch], in large letters over the picture. The same height whatever there is to say, so nothing under it moves. */
 @Composable
-private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long) {
+private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long, trouble: String? = null) {
     val time = rememberTimeFormat()
     Column(Modifier.fillMaxWidth(0.72f).height(118.dp.withText()), verticalArrangement = Arrangement.Bottom) {
         if (ch == null) return@Column
@@ -541,6 +559,8 @@ private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long)
             LiveDot(6.dp)
             Spacer(Modifier.width(8.dp))
             Text(ch.nameAndQuality, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // (12.6) It was only its logo, as if it were still opening.
+            if (trouble != null) Text("   ·   $trouble", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Amber, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(4.dp))
         Text(
@@ -626,7 +646,7 @@ internal fun GlassPhoneLive(
     // On Wi-Fi it plays by itself; on mobile data once a channel is tapped.
     var touched by remember { mutableStateOf(false) }
     var hold by remember { mutableStateOf(false) }
-    val playing by rememberStagePicture(vm, shown, livePreview && (!onData || tapped || touched || hold), if (tapped || touched) 120L else 500L) { c ->
+    val playing by rememberStagePicture(vm.playlist?.id, shown, livePreview && (!onData || tapped || touched || hold), if (tapped || touched) 120L else 500L) { c ->
         hold = true
         held = c
         onPick(c)

@@ -3,7 +3,6 @@
 package app.falak.player.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,6 +83,7 @@ import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.falak.player.data.ADULT_GROUP
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
@@ -286,6 +286,7 @@ internal fun MarqueeBackdrop(
     modifier: Modifier,
 ) {
     val context = LocalContext.current
+    val ground = Ink
     BoxWithConstraints(modifier) {
         val h = maxHeight
         val w = maxWidth
@@ -312,15 +313,18 @@ internal fun MarqueeBackdrop(
                         list.firstVisibleItemIndex > 0 -> 0f
                         else -> (1f - list.firstVisibleItemScrollOffset / fadePx).coerceIn(0f, 1f)
                     }
-                    compositingStrategy = CompositingStrategy.Offscreen
+                    // (12.6) A TV: the picture is the whole screen and the page behind it one colour, so that colour is laid over its
+                    // lower part: the same to look at, without a layer as large as the screen made afresh at every frame of a change.
+                    if (!full) compositingStrategy = CompositingStrategy.Offscreen
                 }
                 // The lower part fades out into the page (whatever is behind it), with no edge.
                 .drawWithContent {
                     drawContent()
-                    drawRect(Brush.verticalGradient(fadeFrom to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                    if (full) drawRect(Brush.verticalGradient(fadeFrom to Color.Transparent, 1f to ground))
+                    else drawRect(Brush.verticalGradient(fadeFrom to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
                 },
         ) {
-            Crossfade(ArtKey(backdrop, poster, mode, name), animationSpec = tween(450), label = "marqueeArt") { (wide, tall, m, title) ->
+            ArtChange(ArtKey(backdrop, poster, mode, name)) { (wide, tall, m, title) ->
                 Box(Modifier.fillMaxSize()) {
                     // Decoded very small, so only its colours show (not smears of its lettering).
                     val wash = remember(tall) {
@@ -432,6 +436,38 @@ internal fun MarqueeBackdrop(
         }
     }
 }
+
+/**
+ * (12.6) From one picture to the next: the new one comes in over the one before, which stays as it is under it. A cross-fade
+ * drew both see-through, each on a layer of its own as large as the picture, at every frame for 0.45 s: on a TV at rest
+ * that was nearly all of Home's work.
+ */
+@Composable
+private fun ArtChange(key: ArtKey, content: @Composable (ArtKey) -> Unit) {
+    var under by remember { mutableStateOf<ArtKey?>(null) }
+    var over by remember { mutableStateOf(key) }
+    val seen = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(key) {
+        if (key == over) return@LaunchedEffect
+        under = over
+        over = key
+        seen.snapTo(0f)
+        seen.animateTo(1f, tween(ART_CHANGE_MS))
+        under = null
+    }
+    // (A logo or a poster on its wash doesn't cover what is under it: that one goes as this one comes.)
+    val covers = !over.wide.isNullOrBlank() && over.mode != ArtMode.LOGO || over.mode == ArtMode.PORTRAIT
+    for (k in listOfNotNull(under, over)) androidx.compose.runtime.key(k) {
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                alpha = if (k == over) seen.value else if (covers) 1f else 1f - seen.value
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            },
+        ) { content(k) }
+    }
+}
+
+private const val ART_CHANGE_MS = 300
 
 /**
  * (12.2) Tablets and phones on their side: a wide picture shown whole, never cut to the shape of its place. In a wide
@@ -736,6 +772,13 @@ fun MarqueePage(
             delay(if (ch.isSeriesFolder) 900 else 500)
             vm.loadHeroArt(listOf(ch), series = ch.isSeriesFolder)
         }
+        // (12.6) Home may start with the channel watched last: what's on it now, not its provider's group.
+        val guide = if (!tv && item?.kind == Kind.LIVE) vm.epg.collectAsStateWithLifecycle().value[item.epgKey] else null
+        val live = item?.takeIf { !tv && it.kind == Kind.LIVE }?.let { ch ->
+            val now = System.currentTimeMillis()
+            app.falak.player.data.Epg.current(guide, now)?.let { "${it.title}  ·  ${minutesLeft(it, now)}" }
+                ?: app.falak.player.data.GroupFolders.plain(ch.group)
+        }
         // The hero's height: from the top of this list down to where the picture fades out.
         val heroHeight = if (stage == null) 0.dp else {
             val offset = if (myTop < 0) 110.dp else with(density) { (myTop - stage.top()).toDp() }
@@ -750,8 +793,10 @@ fun MarqueePage(
             // remote is on a card, elsewhere unless its buttons have the focus.
             // (10.1) Read through derivedStateOf: the scroll position changes at every frame of a scroll.
             val heroInView by remember(tv, listState) { derivedStateOf { tv || listState.firstVisibleItemIndex == 0 } }
-            LaunchedEffect(current, featured.size, heroInView, heroFocused, spot == null) {
-                if (featured.size > 1 && heroInView && !heroFocused && spot == null) {
+            // (12.6, the owner: lighter) Not in Glass: a page left alone stands still. Swiping and the dots still change it.
+            val turns = !isGlass()
+            LaunchedEffect(current, featured.size, heroInView, heroFocused, spot == null, turns) {
+                if (turns && featured.size > 1 && heroInView && !heroFocused && spot == null) {
                     delay(7_000)
                     vm.marqueeIndex[section] = (current + 1) % featured.size
                 }
@@ -814,6 +859,7 @@ fun MarqueePage(
                                     across = (stage?.whole ?: 0.dp) > 0.dp && !vm.heroArt[item.id].isNullOrBlank(),
                                     watch = watch?.invoke(item),
                                     known = vm.index.byId.containsKey(item.id),
+                                    live = live,
                                 )
                             } else {
                                 PhoneHero(
@@ -828,6 +874,7 @@ fun MarqueePage(
                                     onList = { ch -> vm.listSheetFor = ch },
                                     watch = watch?.invoke(item),
                                     known = vm.index.byId.containsKey(item.id),
+                                    live = live,
                                 )
                             }
                         }
@@ -897,6 +944,8 @@ private fun PhoneHero(
     watch: Watch? = null,
     /** It is in the playlist: it has a page and can go on a list (not an episode, or one only remembered). */
     known: Boolean = true,
+    /** (12.6) A channel: what's on it now. */
+    live: String? = null,
 ) {
     val swipe = with(LocalDensity.current) { 56.dp.toPx() }
     val shown by rememberUpdatedState(current)
@@ -960,10 +1009,10 @@ private fun PhoneHero(
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                     )
-                    val meta = listOfNotNull(
+                    val meta = live?.takeIf { ch.kind == Kind.LIVE } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
-                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: ch.group.takeIf { it.isNotBlank() }),
+                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() }),
                         details?.duration?.takeIf { it.isNotBlank() },
                     ).joinToString("  ·  ")
                     if (meta.isNotEmpty()) {
@@ -1033,6 +1082,8 @@ private fun MarqueeHero(
     /** (12.1, Glass) Started before: its button says Resume and how long is left. */
     watch: Watch? = null,
     known: Boolean = true,
+    /** (12.6) A channel: what's on it now. */
+    live: String? = null,
 ) {
     val tv = isTv()
     val tap = LocalCardTap.current
@@ -1099,10 +1150,10 @@ private fun MarqueeHero(
                         maxLines = if (tight || compact && tv) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val meta = listOfNotNull(
+                    val meta = live?.takeIf { ch.kind == Kind.LIVE } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
-                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: ch.group.takeIf { it.isNotBlank() }),
+                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() }),
                         details?.duration?.takeIf { it.isNotBlank() },
                     ).joinToString("   ·   ")
                     if (meta.isNotEmpty()) {

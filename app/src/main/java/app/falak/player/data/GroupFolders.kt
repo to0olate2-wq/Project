@@ -61,6 +61,15 @@ object GroupFolders {
         return start to rest
     }
 
+    /**
+     * (12.6) A group's name as a word about a title ("EN| ACTION ★" under a film): without the provider's marks and the start it
+     * shares with others; "" when nothing is left. Only for reading: the name itself stays the key.
+     */
+    fun plain(name: String): String {
+        val rest = split(name)?.second ?: name
+        return rest.trimStart { !it.isLetterOrDigit() && it !in "([" }.trimEnd { !it.isLetterOrDigit() && it !in ")]+!%" }
+    }
+
     private fun key(start: String) = start.lowercase().replace(Regex("""\s+"""), " ")
 
     /** The groups (in the order given) as folders and loose groups; flat when folding doesn't help. */

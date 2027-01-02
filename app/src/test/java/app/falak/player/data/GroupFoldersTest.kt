@@ -89,4 +89,16 @@ class GroupFoldersTest {
             assertFalse(n, isDividerName(n))
         }
     }
+
+    /** (12.6) Under a film: the group as a word about it, not as the provider decorated it. */
+    @Test
+    fun aGroupReadAsAWord() {
+        assertEquals("ACTION", GroupFolders.plain("EN| ACTION ★"))
+        assertEquals("UK", GroupFolders.plain("##### UK #####"))
+        assertEquals("Action", GroupFolders.plain("Action"))
+        assertEquals("Sci-Fi & Fantasy", GroupFolders.plain("Sci-Fi & Fantasy"))
+        assertEquals("Disney+", GroupFolders.plain("Disney+"))
+        assertEquals("أفلام عربي", GroupFolders.plain("★ أفلام عربي ★"))
+        assertEquals("", GroupFolders.plain("━━━━"))
+    }
 }

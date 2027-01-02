@@ -25,6 +25,12 @@ internal object Refusal {
     fun isFormat(errorCode: Int): Boolean =
         errorCode in PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..5_999
 
+    /** On a small picture. */
+    fun short(code: Int): String = when (code) {
+        404, 410, 451 -> "Not there any more, says your provider ($code)"
+        else -> "Your provider refused it ($code)"
+    }
+
     fun words(code: Int): String = when (code) {
         404, 410, 451 -> "Your provider says it isn't there any more ($code)"
         else -> "Your provider refused it ($code). It may be off air, or your connections are in use"

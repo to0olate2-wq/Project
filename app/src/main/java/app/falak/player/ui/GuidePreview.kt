@@ -163,8 +163,13 @@ internal fun PreviewPicture(
     bare: Boolean = false,
     /** (12.1) What stands in the picture's place until its first frame (it was black). */
     cover: (@Composable () -> Unit)? = null,
+    /** (12.6) Why it doesn't play, in a few words, or null. */
+    onTrouble: ((String?) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    var trouble by remember { mutableStateOf<String?>(null) }
+    val tell by androidx.compose.runtime.rememberUpdatedState(onTrouble)
+    LaunchedEffect(trouble) { tell?.invoke(trouble) }
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
     var view by remember { mutableStateOf<PlayerView?>(null) }
@@ -184,11 +189,15 @@ internal fun PreviewPicture(
         app.falak.player.OfflineCenter.streaming(exo, true)
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY) status = PreviewStatus.PLAYING
+                if (playbackState == Player.STATE_READY) {
+                    status = PreviewStatus.PLAYING
+                    trouble = null
+                }
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 status = PreviewStatus.FAILED
+                trouble = Refusal.code(error)?.let { Refusal.short(it) } ?: "This channel isn't opening right now"
             }
         }
         exo.addListener(listener)
@@ -272,6 +281,7 @@ internal fun PreviewPicture(
     }
     LaunchedEffect(ch.id, ch.url, exo) {
         status = PreviewStatus.LOADING
+        trouble = null
         exo.stop()
         exo.clearMediaItems()
         // (12.6) The channel just left with VLC is still letting go of the provider's connection.
@@ -330,7 +340,8 @@ internal fun PreviewPicture(
         when (status) {
             PreviewStatus.LOADING -> CircularProgressIndicator(color = Signal, strokeWidth = 2.dp)
             PreviewStatus.FAILED -> Text(
-                "No preview\nOpen it full screen",
+                // (12.6: one the provider refuses is refused full screen too.)
+                trouble ?: "No preview right now",
                 fontFamily = Sans,
                 fontSize = 12.sp,
                 // (On black, by day too.)

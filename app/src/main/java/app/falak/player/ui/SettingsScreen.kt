@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -429,7 +430,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         ) { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
         HubEntry(
             SettingsPage.APPEARANCE, "Look & start",
-            when (s.themeMode) {
+            when (if (tvLayout && s.appLook == "glass") "dark" else s.themeMode) {
                 "light" -> "Light"
                 "dark" -> "Dark"
                 else -> "Automatic"
@@ -487,6 +488,16 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 }
             }
             val themeName = when (s.themeMode) { "light" -> "Light"; "dark" -> "Dark"; else -> "Automatic" }
+            // (12.6) Glass on a TV is always dark: the choice did nothing there, and said nothing about it.
+            if (tvLayout && s.appLook == "glass") {
+                PictureChoice("Theme", "Dark", "Glass is always dark on a TV: its lists lie over the picture. Your choice for the other looks is kept.") {
+                    Row(Modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ThemeOption("Dark", true, listOf(DarkPalette.withAccent(Accents.of(s.accent))), Modifier.weight(1f).then(focusAt("first"))) {}
+                        Spacer(Modifier.weight(2f))
+                    }
+                }
+                return@item
+            }
             PictureChoice("Theme", themeName, themeWords, if (tvLayout) Modifier else focusAt("first")) {
                 // (The previews' dot in the colour picked below.)
                 val accentNow = Accents.of(s.accent)
@@ -2661,8 +2672,8 @@ internal fun SwitchRow(
     val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
-        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().reachOut().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
+            .padding(vertical = 10.dp, horizontal = rowInset()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -2755,6 +2766,23 @@ private fun settingRow(title: String): Modifier =
     // (10.9) TV: back from a page of its own (Recordings, Stremio, What's new…), the remote is on this row again.
     (LocalSettingFinder.current?.invoke(title) ?: Modifier).then(Modifier.comeBackHere(null, "set:$title"))
 
+/**
+ * (12.6) TV: the lit outline reaches past the words on both sides (they touched it), and the words stay in line with the
+ * page's other words. With [rowInset] inside it.
+ */
+@Composable
+private fun Modifier.reachOut(): Modifier = if (!isTv()) this else layout { measurable, c ->
+    val by = REACH.roundToPx()
+    val wide = c.maxWidth + by * 2
+    val p = measurable.measure(c.copy(minWidth = wide, maxWidth = wide))
+    layout(c.maxWidth, p.height) { p.place(-by, 0) }
+}
+
+@Composable
+private fun rowInset(): androidx.compose.ui.unit.Dp = if (isTv()) REACH + 4.dp else 4.dp
+
+private val REACH = 8.dp
+
 /** (10.7) Phones: a hairline under each setting, so one-line rows read apart. */
 @Composable
 private fun Modifier.phoneLine(): Modifier {
@@ -2793,8 +2821,8 @@ internal fun ChoiceBlock(
     var open by remember { mutableStateOf(choicePanelForTest == title) }
     val shape = RoundedCornerShape(8.dp)
     Row(
-        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
-            .padding(vertical = if (tv) 10.dp else 15.dp, horizontal = 4.dp),
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().reachOut().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
+            .padding(vertical = if (tv) 10.dp else 15.dp, horizontal = rowInset()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -2909,7 +2937,7 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
 private fun MoreRow(open: Boolean, names: String, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Row(
-        modifier.fillMaxWidth().padding(top = 10.dp).focusRing(shape).clip(shape).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
+        modifier.fillMaxWidth().padding(top = 10.dp).reachOut().focusRing(shape).clip(shape).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = rowInset()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -3139,8 +3167,8 @@ private fun ClickRow(
     val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
-        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().reachOut().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = rowInset()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
