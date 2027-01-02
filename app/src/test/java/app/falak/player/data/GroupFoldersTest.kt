@@ -100,5 +100,9 @@ class GroupFoldersTest {
         assertEquals("Disney+", GroupFolders.plain("Disney+"))
         assertEquals("أفلام عربي", GroupFolders.plain("★ أفلام عربي ★"))
         assertEquals("", GroupFolders.plain("━━━━"))
+        assertEquals("Drama", GroupFolders.kind("EN | Drama"))
+        assertEquals("", GroupFolders.kind("TOP MOVIES 4K 3840P DOLBY AUDIO (MULTI-SUBS)"))
+        assertEquals("", GroupFolders.kind("EN | Movies 4K"))
+        assertEquals("أفلام عربي", GroupFolders.kind("AR | أفلام عربي"))
     }
 }

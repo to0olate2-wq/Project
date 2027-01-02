@@ -324,7 +324,7 @@ object OfflineCenter {
                 if (have > 0) header("Range", "bytes=$have-")
             }
             .build()
-        val client = app.repo.http.newBuilder().readTimeout(45, TimeUnit.SECONDS).build()
+        val client = app.repo.streams.newBuilder().readTimeout(45, TimeUnit.SECONDS).build()
         val call = client.newCall(request)
         active = start.key to call
         // Stopped by Android (no more Wi-Fi, say): drop the connection rather than wait on it.

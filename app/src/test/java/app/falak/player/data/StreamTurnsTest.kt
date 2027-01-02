@@ -121,7 +121,7 @@ class StreamTurnsTest {
             val t = System.nanoTime()
             val b = ask(c, p.base + "/b")
             assertEquals(403, b.code)
-            assertTrue("${(System.nanoTime() - t) / 1_000_000} ms", System.nanoTime() - t < 1_500_000_000L)
+            assertTrue("${(System.nanoTime() - t) / 1_000_000} ms", System.nanoTime() - t < 2_000_000_000L)
             recording.close()
         }
     }

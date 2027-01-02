@@ -32,8 +32,9 @@ object StreamTurns : Interceptor {
     private const val UNKNOWN_MS = 1_600L
     private const val LEAST_MS = 600L
 
-    /** Never waited for longer, where a stream of our own stays open (a recording). */
+    /** Never waited for longer, where a stream of our own stays open (a recording): before asking, and once refused. */
     private const val CLOSING_MS = 400L
+    private const val REFUSED_MS = 1_200L
 
     /** Larger than any part of a list (HLS): a film, held open as long as it plays. */
     private const val HELD_BYTES = 24L shl 20
@@ -72,13 +73,25 @@ object StreamTurns : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val name = request.url.host
-        // (The player reading this device's own buffer.)
-        if (name == "127.0.0.1" || name == "localhost") return chain.proceed(request)
+        fun local(host: String) = host == "127.0.0.1" || host == "localhost"
+        var first: Response? = null
+        var name = request.url.host
+        if (local(name)) {
+            // This device's own buffer; or a MAC portal's link, answered here with where the stream is (PortalLinks).
+            val got = chain.proceed(request)
+            name = got.request.url.host
+            if (local(name)) return got
+            first = got
+        }
         val h = synchronized(hosts) { of(name) }
-        if (synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain)
-        var r = chain.proceed(request)
-        if (r.code !in busy || !untilClosed(h, chain)) return held(r, h)
+        if (first == null && synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain, CLOSING_MS)
+        var r = first ?: chain.proceed(request)
+        if (r.code !in busy) return held(r, h)
+        val most = synchronized(hosts) { if (h.single || h.vain == 0) REFUSED_MS else if (h.vain < 3) CLOSING_MS else 0L }
+        if (!untilClosed(h, chain, most)) {
+            synchronized(hosts) { if (h.open > 0) h.vain++ }
+            return held(r, h)
+        }
         for (ms in tries) {
             val since = synchronized(hosts) { now() - h.closedAt }
             val left = synchronized(hosts) { patience(h) } - since
@@ -101,8 +114,8 @@ object StreamTurns : Interceptor {
     }
 
     /** Whether a stream of our own there has just closed, or does within a moment. */
-    private fun untilClosed(h: Host, chain: Interceptor.Chain): Boolean {
-        val until = now() + CLOSING_MS
+    private fun untilClosed(h: Host, chain: Interceptor.Chain, most: Long): Boolean {
+        val until = now() + most
         while (true) {
             synchronized(hosts) {
                 if (h.closedAt >= 0 && now() - h.closedAt < patience(h)) return true
