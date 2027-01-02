@@ -1,0 +1,59 @@
+Success
+OK      001 the lists open
+OK      002 LIVE opens
+OK      003 MOVIES opens
+OK      004 SERIES opens
+OK      005 SPORTS opens
+OK      006 Back from SPORTS stays in the app
+OK      007 RECORDINGS opens
+OK      008 Back from RECORDINGS stays in the app
+OK      009 DOWNLOADS opens
+OK      010 Back from DOWNLOADS stays in the app
+OK      011 NOTICES opens
+OK      012 Back from NOTICES stays in the app
+OK      013 SETTINGS opens
+OK      014 Back from SETTINGS stays in the app
+OK      015 Settings page APPEARANCE
+OK      016 Settings page PLAYBACK
+OK      017 Settings page SOUND
+OK      018 Settings page PLAYLISTS
+OK      019 Settings page RECORDINGS
+OK      020 Settings page FAMILY
+OK      021 Settings page DEVICES
+OK      022 Settings page ABOUT
+OK      023 Settings page MY_PLAYLISTS
+OK      024 Settings page ADDONS
+OK      025 Settings page SUBTITLE_STYLE
+OK      026 Settings page REMINDERS
+OK      027 Settings page CONNECTION
+OK      028 Settings page PLAYER_BUTTONS
+OK      029 glass: the guide opens on every channel
+OK      030 glass: a channel plays small, the groups still there
+OK      031 glass: the groups open over it
+        picking FR | Sport
+OK      032 glass: the group picked shows
+OK      033 glass: another group can be chosen again
+OK      034 a channel plays
+OK      035 player: Subtitles opens its panel
+OK      036 player: Channels opens the list
+OK      038 player: Record asks for how long
+        in front after Back: app.falak.player/.ui.MainActivity
+OK      042 search finds a film
+OK      043 a film's page
+OK      046 a film plays
+OK      050 a series' page
+OK      051 an episode plays
+OK      053 every channel listed
+OK      054 a long press on a channel opens its window
+        (nothing called '▾' to press)
+OK      055 Live TV's groups open
+OK      056 the channel starred is in Favorites
+OK      058 Sports has the match only a channel's name says
+OK      059 sports: the channel named after it plays
+OK      061 the recording made is listed
+OK      062 recordings: all picked
+OK      063 recordings: asked before deleting
+OK      064 recordings: deleted, the page out of picking
+
+form tablet: 0 checks failed
+crashes: 0, not responding: 0
