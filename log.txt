@@ -1,0 +1,6 @@
+Lint found 1 errors, 52 warnings (298 errors, 112 warnings filtered by baseline lint-baseline.xml). First failure:
+/home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/MarqueeBrowse.kt:1298: Error: StateFlow.value should not be called within composition [StateFlowValueCalledInComposition from androidx.compose.runtime]
+* What went wrong:
+  Fix the issues identified by lint, or add the issues to the lint baseline via `gradlew updateLintBaseline`.
+  Lint found 1 errors, 52 warnings (298 errors, 112 warnings filtered by baseline lint-baseline.xml). First failure:
+  /home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/MarqueeBrowse.kt:1298: Error: StateFlow.value should not be called within composition [StateFlowValueCalledInComposition from androidx.compose.runtime]
