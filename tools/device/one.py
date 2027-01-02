@@ -13,7 +13,7 @@ def key(k, n=1, w=0.4):
     for _ in range(n): sh("input keyevent KEYCODE_" + k); time.sleep(w)
 def shot(n):
     with open(os.path.join(OUT, n + ".png"), "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
-def steps(): return re.findall(r"^\S+ (\S+) .*FalakStep: (.*)$", adb("logcat", "-d", "-v", "time", "-s", "FalakStep:I"), re.M)
+def steps(): return re.findall(r"^\S+ (\S+) .*FalakStep[^:]*: (.*)$", adb("logcat", "-d", "-v", "time", "-s", "FalakStep:I"), re.M)
 adb("install", "-r", "-g", APK); sh("settings put secure immersive_mode_confirmations confirmed"); sh("settings put global hide_error_dialogs 1")
 looks = ("glass", "classic") if FORM == "tv" else ("glass",)
 for li, look in enumerate(looks):
@@ -36,7 +36,7 @@ for li, look in enumerate(looks):
     for i in range(3):
         sh("am start -n %s/.ui.MainActivity --es app.falak.player.PLAY_CHANNEL 'bench|l%d'" % (PKG, 100 + i * 10)); time.sleep(10)
         for z in range(4):
-            adb("logcat", "-c"); key("CHANNEL_UP", 1, 0.2); time.sleep(8); words = [b for _, b in steps()]; n += 1
+            adb("logcat", "-c"); key("CHANNEL_UP", 1, 0.2) if FORM == "tv" else sh("am start -n %s/.ui.MainActivity --es app.falak.player.PLAY_CHANNEL 'bench|l%d'" % (PKG, 101 + i * 10 + z)); time.sleep(8); words = [b for _, b in steps()]; n += 1
             ok += any("started" in w for w in words); v2 += any("with vlc" in w for w in words); say(look, "zap:", " | ".join(w[:60] for w in words))
         key("BACK", 2, 1.5)
     say("== %s: zapped %d, started %d, with VLC %d" % (look, n, ok, v2))
