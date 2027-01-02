@@ -55,6 +55,23 @@ class StageOneTest {
     }
 
     @Test
+    fun aRefusedChannelIsSaidAtOnceAndADropIsTriedAgain() {
+        fun delay(played: Boolean, e: java.io.IOException): Long = Refusal.Policy { played }.getRetryDelayMsFor(
+            androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo(
+                androidx.media3.exoplayer.source.LoadEventInfo(1L, DataSpec(android.net.Uri.parse("http://x/a")), 0L),
+                androidx.media3.exoplayer.source.MediaLoadData(androidx.media3.common.C.DATA_TYPE_MEDIA), e, 1,
+            ),
+        )
+        val no = refused(403).cause as java.io.IOException
+        assertEquals(androidx.media3.common.C.TIME_UNSET, delay(false, no))
+        assertTrue(delay(true, no) >= 0)
+        assertTrue(delay(false, java.io.IOException("reset")) >= 0)
+        assertTrue(delay(false, refused(500).cause as java.io.IOException) >= 0)
+        assertTrue(Refusal.mayPass(403))
+        assertFalse(Refusal.mayPass(404))
+    }
+
+    @Test
     fun aPlaylistsHeadingsAreNotTabs() {
         fun tabs(selected: String?) = glassTabs(emptyList(), listOf("##### UK #####", "UK | Sports", "━━━━━", "News"), listOf("##### UK #####", "News"), emptySet(), selected, { it })
             .map { it.key }

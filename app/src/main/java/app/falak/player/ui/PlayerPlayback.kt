@@ -211,6 +211,8 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     if (!onScreen) return
     if (ch.id != directNow) directNow = null
     if (ch.id != vlcTry) vlcTry = null
+    handler.removeCallbacks(askAgain)
+    if (ch.id != currentChannelId) askedAgain = 0
     // (12.6) VLC stops by waiting for its stream, 2 s and more on one that stands still, and the whole screen waited with it.
     // Going to ExoPlayer, or from a stream that isn't playing: it is let go quietly and the next one starts after it.
     if (castingTo == null && vlc?.let { it.mediaItemCount > 0 && (desiredEngine(ch) != Engine.VLC || it.stuck) } == true) {
@@ -446,6 +448,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
             preferSubtitle(p, found.lang)
         }
     }
+    val policy = Refusal.Policy { ch.kind != Kind.LIVE || wasReady }
     val source = if (found != null) {
         DefaultMediaSourceFactory(dataSource, extractors).createMediaSource(withSubtitle(item, found))
     } else if (playUrl.contains("m3u8", ignoreCase = true)) {
@@ -457,9 +460,10 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
             // does: this factory is made by hand and otherwise leaves them in a form Media3 1.5
             // no longer shows.
             .experimentalParseSubtitlesDuringExtraction(true)
+            .setLoadErrorHandlingPolicy(policy)
             .createMediaSource(item)
     } else {
-        DefaultMediaSourceFactory(dataSource, extractors).createMediaSource(item)
+        DefaultMediaSourceFactory(dataSource, extractors).setLoadErrorHandlingPolicy(policy).createMediaSource(item)
     }
     if (overrideUrl == null && resume > 0) p.setMediaSource(source, resume) else p.setMediaSource(source)
     p.prepare()

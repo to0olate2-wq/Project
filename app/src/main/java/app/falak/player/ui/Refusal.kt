@@ -21,6 +21,18 @@ internal object Refusal {
         return null
     }
 
+    /** One that may pass: a connection the provider still counts, its own trouble. (404, 410, 451: the channel is gone.) */
+    fun mayPass(code: Int): Boolean = code != 404 && code != 410 && code != 451
+
+    /**
+     * For a live channel's source: refused before anything played, it is said at once. (ExoPlayer asked three more times over 6 s, for each
+     * of a channel's addresses: 13 s to hear "no".) Once it has [played], tried again as before.
+     */
+    class Policy(private val played: () -> Boolean) : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy() {
+        override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+            if (!played() && code(info.exception) != null) androidx.media3.common.C.TIME_UNSET else super.getRetryDelayMsFor(info)
+    }
+
     /** The stream came, and couldn't be read, decoded or heard. */
     fun isFormat(errorCode: Int): Boolean =
         errorCode in PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..5_999
