@@ -213,7 +213,7 @@ internal class DualPane(
         val bufferBytes = (Runtime.getRuntime().maxMemory() / 10).coerceIn(16L shl 20, 48L shl 20).toInt()
         val p = ExoPlayer.Builder(context, renderers)
             .setAudioAttributes(audio, false)
-            .setLoadControl(DefaultLoadControl.Builder().setTargetBufferBytes(bufferBytes).setPrioritizeTimeOverSizeThresholds(false).build())
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(ExoBuild.AHEAD_MS, ExoBuild.AHEAD_MS, ExoBuild.startMs, ExoBuild.againMs).setTargetBufferBytes(bufferBytes).setPrioritizeTimeOverSizeThresholds(false).build())
             .build()
         p.addListener(listener)
         p.volume = if (heard) 1f else 0f

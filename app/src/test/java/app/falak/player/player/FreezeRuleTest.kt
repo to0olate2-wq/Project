@@ -20,6 +20,17 @@ class FreezeRuleTest {
     }
 
     @Test
+    fun aWaitWithMoreComingIsNotAFreeze() {
+        // (12.6) 5 s are wanted again after a stall: they come at the channel's own speed.
+        val r = FreezeRule()
+        fun wait(t: Long, loaded: Long) = r.step(t, "c1", true, true, false, false, 20_000, true, true, true, buffered = loaded)
+        assertEquals(setOf(FreezeRule.Action.NONE), (0..10).map { wait(it * 2_000L, 20_000 + it * 400L) }.toSet())
+        // Nothing more comes: 12 s later it starts again.
+        val still = (11..18).map { wait(it * 2_000L, 24_000) }
+        assertEquals(1, still.count { it == FreezeRule.Action.RESTART })
+    }
+
+    @Test
     fun aStillPictureCountsOnlyWhereThePositionIsSure() {
         val r = FreezeRule()
         // "Playing" but the position stands at 5000.

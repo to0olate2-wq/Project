@@ -331,6 +331,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     textMemoryDone = false
     foundSubOn = false
     wasReady = false
+    ranOutAt = 0L
     stalls.clear()
     failedUrl = null
     twoButton.visibility = if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && dual == null) View.VISIBLE else View.GONE

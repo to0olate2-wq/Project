@@ -367,7 +367,13 @@ class Handler(BaseHTTPRequestHandler):
             with open(fn, "rb") as f:
                 f.seek(random.randrange(int(size * 0.7) // 188) * 188)
                 began, sent = time.time(), 0
+                # JITTER=1 (stalls.py): a line that hiccups: nothing comes for a moment every now and then, then what is due.
+                hiccups = random.Random(sid) if os.environ.get("JITTER") else None
+                still = began + hiccups.uniform(6, 14) if hiccups else 0
                 while True:
+                    if hiccups and time.time() > still:
+                        time.sleep(hiccups.choice((0.8, 1.2, 1.6, 2.2, 3.0)))
+                        still = time.time() + hiccups.uniform(6, 14)
                     due = int((time.time() - began + 0.5) * rate)
                     if due > sent:
                         chunk = f.read(due - sent)

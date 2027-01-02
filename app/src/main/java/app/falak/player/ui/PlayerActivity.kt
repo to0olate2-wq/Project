@@ -1513,6 +1513,13 @@ class PlayerActivity : ComponentActivity() {
                 hideLoading()
                 queue.getOrNull(index)?.takeIf { it.kind == Kind.LIVE && !it.id.startsWith("cu:") }?.let { repo.noteLivePlayed(it) }
                 hideMessage()
+                // (12.6) How often and how long it stood still, in the steps of a report.
+                if (ranOutAt > 0L) {
+                    FreezeWatch.note("goes on after %.1f s".format(java.util.Locale.US, (android.os.SystemClock.elapsedRealtime() - ranOutAt) / 1000f))
+                    ranOutAt = 0L
+                } else if (!wasReady) {
+                    FreezeWatch.note("started")
+                }
                 wasReady = true
                 failedUrl = null
                 // Carried on after the sleep timer stopped it (the play button).
@@ -1526,6 +1533,10 @@ class PlayerActivity : ComponentActivity() {
             }
             // Stopping to load again and again: a lighter version, if Tidy channel list merged one.
             if (playbackState == Player.STATE_BUFFERING && wasReady) {
+                if (ranOutAt == 0L && android.os.SystemClock.elapsedRealtime() - lastSeekAt > 3_000L) {
+                    FreezeWatch.note("nothing left to play: loading")
+                    ranOutAt = android.os.SystemClock.elapsedRealtime()
+                }
                 serviceStall()
                 onStall()
             }
@@ -2679,6 +2690,9 @@ class PlayerActivity : ComponentActivity() {
     // ---- a lighter version when the stream keeps stalling (merged duplicates) ----
 
     internal var wasReady = false
+
+    /** (12.6) When there was nothing left to play (0: it plays). */
+    internal var ranOutAt = 0L
     internal val stalls = ArrayDeque<Long>()
 
     // ---- service report (Settings → Playlists & channels) ----

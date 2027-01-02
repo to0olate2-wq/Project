@@ -23,6 +23,11 @@ class BenchSeedActivity : Activity() {
             android.os.Process.sendSignal(android.os.Process.myPid(), signal)
             return
         }
+        // (12.6) `--ei startms 1000 --ei againms 2000`: another buffer before a picture starts / goes on (tools/device/stalls.py).
+        if (intent.hasExtra("startms")) {
+            app.falak.player.ui.ExoBuild.startMs = intent.getIntExtra("startms", 2_500)
+            app.falak.player.ui.ExoBuild.againMs = intent.getIntExtra("againms", 5_000)
+        }
         val repo = (application as FalakApp).repo
         val server = intent.getStringExtra("server").orEmpty()
         val user = intent.getStringExtra("user").orEmpty()

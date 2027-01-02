@@ -113,6 +113,18 @@ internal object ExoBuild {
 
     private const val SMALL_US = 10_000_000L
 
+    /** How much is got ahead at most, when there is that much to get (Media3's own). */
+    const val AHEAD_MS = 50_000
+
+    /**
+     * (12.6, the owner: "it stops again and again") What has to be here before a picture starts, and before it goes on after
+     * it ran out. Said by hand since then: the newer Media3 (8.99, December) had quietly gone from 2.5 s and 5 s to 1 s and
+     * 2 s. A live channel never gets more ahead than what it started with, so every hiccup of the line or the provider
+     * over a second stopped it, and 2 s later it went on with hardly more. Look at these whenever Media3 is changed.
+     */
+    @Volatile var startMs = 2_500
+    @Volatile var againMs = 5_000
+
     /** The player and its buffer control (see [Load]). */
     class Built(val player: ExoPlayer, val load: Load)
 
@@ -242,6 +254,7 @@ internal object ExoBuild {
             DefaultLoadControl.Builder()
                 .apply {
                     if (s.bigBuffer) setBufferDurationsMs(30_000, 120_000, 4_000, 8_000)
+                    else setBufferDurationsMs(AHEAD_MS, AHEAD_MS, startMs, againMs)
                 }
                 .setTargetBufferBytes(bufferBytes)
                 .setPrioritizeTimeOverSizeThresholds(false)

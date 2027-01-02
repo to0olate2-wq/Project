@@ -197,6 +197,7 @@ internal fun PlayerActivity.checkFrozen() {
         moves = exo != null,
         started = wasReady,
         live = live,
+        buffered = p.bufferedPosition,
     )
     // (8.74) Stuck because the internet went away: wait for it instead of restarting or giving up.
     if (action != app.falak.player.player.FreezeRule.Action.NONE && internetWait.goneNow()) {

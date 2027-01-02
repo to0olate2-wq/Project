@@ -16,6 +16,7 @@ class FreezeRule {
 
     private var stuckSince = -1L  // (-1: not stuck)
     private var lastPos = Long.MIN_VALUE
+    private var lastBuffered = Long.MIN_VALUE
     private var item: String? = null
     private val restarts = ArrayDeque<Long>()
     private var gaveUp = false
@@ -36,6 +37,8 @@ class FreezeRule {
         moves: Boolean,
         started: Boolean,
         live: Boolean,
+        /** (12.6) How far is loaded, in ms: while it grows, a wait is for enough to play on, not a freeze. */
+        buffered: Long = Long.MIN_VALUE,
     ): Action {
         if (itemId != item) {
             item = itemId
@@ -43,10 +46,13 @@ class FreezeRule {
             gaveUp = false
             stuckSince = -1
             lastPos = Long.MIN_VALUE
+            lastBuffered = Long.MIN_VALUE
         }
+        val coming = lastBuffered != Long.MIN_VALUE && buffered > lastBuffered
+        lastBuffered = buffered
         val moved = position != lastPos
         lastPos = position
-        val stuck = watching && (buffering || (moves && ready && playing && !moved))
+        val stuck = watching && ((buffering && !coming) || (moves && ready && playing && !moved))
         if (!stuck || gaveUp) {
             stuckSince = -1
             return Action.NONE
