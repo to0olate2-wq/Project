@@ -21,6 +21,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import app.falak.player.player.NoPicture
+import app.falak.player.player.VlcClosing
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import app.falak.player.data.Settings
@@ -99,6 +100,7 @@ internal fun PlayerActivity.releaseEngine(later: Boolean = false) {
     vlc?.let {
         it.removeListener(listener)
         it.detach()
+        it.closeQuietly = later
         it.release()
     }
     vlc = null
@@ -205,6 +207,14 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     val ch = queue.getOrNull(index) ?: return
     // (11.3) Not on screen (a reminder's countdown or a typed number that ran out meanwhile): it plays on coming back.
     if (!onScreen) return
+    // (12.6) A VLC just left is still letting go of the provider's connection (many give one only): a moment later.
+    if (player == null && VlcClosing.busy && vlcWaited < VlcClosing.MOST_MS) {
+        vlcWaited += 100
+        showLoading(ch)
+        handler.postDelayed({ if (queue.getOrNull(index)?.id == ch.id && player == null) playCurrent(showInfo, overrideUrl) }, 100)
+        return
+    }
+    vlcWaited = 0L
     // (11.3) A jump still waiting was for the title before.
     if (pendingSeek != null && ch.id != currentChannelId) dropSeek()
     // (11.3) Its progress is kept under these, whatever the app opens meanwhile.

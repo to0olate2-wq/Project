@@ -1783,6 +1783,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     path the person waits for.** `FreshDecoder` waits for another one still closing, on the player's thread.
   - **A channel that wouldn't play** (a report: "froze for 9 s"): every live channel's name was cleaned on the main thread to find
     another copy, for each copy tried. `data/OtherCopies.kt`, off the main thread, once. The window to pick a guide by hand too.
+  - **VLC's "stop" took 2 s on the main thread** at Back from a channel it played: on a thread of its own now (`closeQuietly`), and what plays
+    next waits for it (`VlcClosing`: a provider with one connection). Not when another engine takes its place at once.
   - **11.0's fix never ran on the owner's box**: its decoder is Realtek's, not HiSilicon's (`PlayableVideo.freshDecoder`).
   - **What is loaded before a picture starts** is said by hand (`ExoBuild.startMs` 1.5 s, `againMs` 3.5 s): Media3 1.11 (8.99) had gone from
     2.5 / 5 to 1 / 2 by itself. `[device] [stalls]` = `stalls.py`, a line that hiccups. **After a new Media3, compare its defaults.**

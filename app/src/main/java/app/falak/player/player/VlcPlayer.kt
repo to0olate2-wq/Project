@@ -169,6 +169,12 @@ class VlcPlayer(
         else -> null
     }
 
+    /**
+     * (12.6) [release] leaves the stopping to a thread of its own: it took 2 s on an emulator and the whole app stood still, at Back from
+     * a channel VLC played. Not when another engine takes its place at once. What plays next waits for it ([VlcClosing]).
+     */
+    var closeQuietly = false
+
     fun detach() {
         picture = null
         if (!released) runCatching { vlc.detachViews() }
@@ -507,6 +513,22 @@ class VlcPlayer(
             released = true
             sound.drop()
             onTracksChanged = null
+            if (closeQuietly) {
+                runCatching {
+                    vlc.setEventListener(null)
+                    vlc.detachViews()
+                }
+                VlcClosing.count.incrementAndGet()
+                Thread({
+                    runCatching {
+                        vlc.stop()
+                        vlc.release()
+                        libVlc.release()
+                    }
+                    VlcClosing.count.decrementAndGet()
+                }, "vlc-closing").start()
+                return Futures.immediateVoidFuture()
+            }
             runCatching {
                 vlc.setEventListener(null)
                 vlc.stop()
@@ -517,4 +539,13 @@ class VlcPlayer(
         }
         return Futures.immediateVoidFuture()
     }
+}
+
+/** (12.6) VLC players still stopping, each with its provider's connection: the next channel, large or small, asks for its own after them. */
+object VlcClosing {
+    internal val count = java.util.concurrent.atomic.AtomicInteger()
+    val busy: Boolean get() = count.get() > 0
+
+    /** Never waited for longer than this. */
+    const val MOST_MS = 4_000L
 }

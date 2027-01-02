@@ -274,6 +274,12 @@ internal fun PreviewPicture(
         status = PreviewStatus.LOADING
         exo.stop()
         exo.clearMediaItems()
+        // (12.6) The channel just left with VLC is still letting go of the provider's connection.
+        var waited = 0L
+        while (app.falak.player.player.VlcClosing.busy && waited < app.falak.player.player.VlcClosing.MOST_MS) {
+            kotlinx.coroutines.delay(100)
+            waited += 100
+        }
         val settings = repo.state.value.settings
         val url = if (settings.preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) {
             ch.url.removeSuffix(".ts") + ".m3u8"
