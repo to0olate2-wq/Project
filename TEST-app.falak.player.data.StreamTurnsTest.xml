@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.StreamTurnsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T14:08:18" hostname="runnervmdxvd2" time="5.264">
+  <properties/>
+  <testcase name="aCancelledWaitEnds" classname="app.falak.player.data.StreamTurnsTest" time="0.502"/>
+  <testcase name="theNextChannelOpensThoughTheProviderIsStillCountingTheOneBefore" classname="app.falak.player.data.StreamTurnsTest" time="1.11"/>
+  <testcase name="aProviderWithRoomIsNeverWaitedFor" classname="app.falak.player.data.StreamTurnsTest" time="2.813"/>
+  <testcase name="aRecordingThatGoesOnIsNotWaitedForLong" classname="app.falak.player.data.StreamTurnsTest" time="0.407"/>
+  <testcase name="oneClosingAtTheSameMomentIsWaitedFor" classname="app.falak.player.data.StreamTurnsTest" time="0.428"/>
+  <testcase name="aChannelThatIsGoneIsSaidAtOnce" classname="app.falak.player.data.StreamTurnsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
