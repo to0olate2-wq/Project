@@ -1,0 +1,91 @@
+--------- beginning of main
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Slow to open a playlist: 1 s from its saved copy
+playlist ready: saved copy read in 148 ms, lists made in 1710 ms, 2217 items, heap 7 of 576 MB
+Making the lists: names kept read 133 ms, unique ids 1 ms, tidy names 8 ms, tidy merge 16 ms, tidy 24 ms, groups 0 ms, copies 0 ms, lists 0 ms, top 10 0 ms, back on the main thread 1545 ms
+Playlist: XTREAM · 426 channels, 1080 films, 120 series · groups 22/12/6
+Tidy names true, merge true, own order false, own names 0
+Device: 2 cores, x86_64, 64-bit app
+
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Crashed outside the app's own code, in Android or the video engine (native crash)
+When: 2 Jan 08:56:04
+Android says: crash
+Memory then: 0 MB (PSS), 0 MB (RSS)
+
+Crash details:
+Signal: SIGABRT (SI_USER)
+
+Crashed thread: pp.falak.player (6718, the main thread)
+  #00 libc.so  kill+7
+  #01 boot-framework.oat  art_jni_trampoline+142
+  #02 libart.so  nterp_helper+165
+  #03 base.vdex  app.falak.player.BenchSeedActivity.onCreate+44
+  #04 boot-framework.oat  android.app.Activity.performCreate+958
+  #05 boot-framework.oat  android.app.Instrumentation.callActivityOnCreate+76
+  #06 boot-framework.oat  android.app.ActivityThread.performLaunchActivity+2744
+  #07 boot-framework.oat  android.app.ActivityThread.handleLaunchActivity+603
+  #08 boot-framework.oat  android.app.servertransaction.LaunchActivityItem.execute+585
+  #09 boot-framework.oat  android.app.servertransaction.TransactionExecutor.executeCallbacks+553
+  #10 boot-framework.oat  android.app.servertransaction.TransactionExecutor.execute+635
+  #11 boot-framework.oat  android.app.ActivityThread$H.handleMessage+1465
+  #12 boot-framework.oat  android.os.Handler.dispatchMessage+178
+  #13 boot-framework.oat  android.os.Looper.loopOnce+1022
+  #14 boot-framework.oat  android.os.Looper.loop+481
+  #15 boot-framework.oat  android.app.ActivityThread.main+1628
+  #16 libart.so  art_quick_invoke_static_stub+806
+  #17 libart.so  art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255
+  #18 libart.so  _jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+1476
+  #19 libart.so  art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39
+  #20 boot.oat  art_jni_trampoline+128
+  #21 boot-framework.oat  com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137
+  #22 boot-framework.oat  com.android.internal.os.ZygoteInit.main+2872
+  #23 libart.so  art_quick_invoke_static_stub+806
+  #24 libart.so  art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+255
+  #25 libart.so  art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, __va_list_tag*)+399
+  #26 libart.so  art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+668
+  #27 libandroid_runtime.so  _JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136
+  #28 libandroid_runtime.so  android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+896
+  #29 app_process64  main+1622
+
+Last warnings and errors:
+  01-02 08:55:57.055 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+  01-02 08:55:57.064 W OpenGLRenderer: Unknown dataspace 0
+  01-02 08:55:57.459 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+  01-02 08:55:59.270 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+  01-02 08:56:00.806 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+  01-02 08:56:00.806 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+  01-02 08:56:00.822 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.dm': No such file or directory
+  01-02 08:56:00.822 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.dm': No such file or directory
+  01-02 08:56:00.910 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+  01-02 08:56:00.910 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+  01-02 08:56:01.682 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+  01-02 08:56:01.715 W ColorUtils: expected specified color aspects (2:0:0:0)
+  01-02 08:56:01.720 W Codec2Client: query -- param skipped: index = 1107298332.
+  01-02 08:56:01.720 W CCodec: This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+  01-02 08:56:01.732 W Codec2Client: query -- param skipped: index = 1342179345.
+  01-02 08:56:01.732 W Codec2Client: query -- param skipped: index = 2415921170.
+  01-02 08:56:01.732 W Codec2Client: query -- param skipped: index = 1610614798.
+  01-02 08:56:01.732 W Codec2Client: query -- param skipped: index = 2684356609.
+  01-02 08:56:01.956 W Codec2Client: query -- param skipped: index = 1107298332.
+  01-02 08:56:01.956 W Codec2Client: query -- param skipped: index = 1342179345.
+  01-02 08:56:01.957 W Codec2Client: query -- param skipped: index = 2415921170.
+  01-02 08:56:01.957 W Codec2Client: query -- param skipped: index = 1610614798.
+  01-02 08:56:01.959 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+  01-02 08:56:03.735 W pp.falak.player: Long monitor contention with owner ExoPlayer:Playback (6841) at void androidx.media3.common.util.GlProgram.useBuffer(androidx.media3.common.util.ThrowingRunnable)(SourceFile:21) waiters=0 in void androidx.media3.exoplayer.mediacodec.Asynchr
+  01-02 08:56:03.895 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+
+Last steps:
+08:55:56  app started
+08:55:57  app in front
+08:55:58  screen library · home · phone
+08:55:58  playlist ready: saved copy read in 1328 ms, lists made in 539 ms, 2217 items, heap 7 of 576 MB
+08:56:00  player opened
+08:56:00  play live with exo
+08:56:00  live from the buffer
+08:56:02  video decoder opened: c2.goldfish.h264.decoder
+08:56:02  picture: 1280x720 H.264 Baseline, level 3.1
+08:56:03  started
+
