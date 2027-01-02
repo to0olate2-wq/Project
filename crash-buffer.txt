@@ -1,0 +1,2 @@
+--------- beginning of crash
+01-02 09:26:54.908  7114  7114 F libc    : Fatal signal 6 (SIGABRT), code 0 (SI_USER) in tid 7114 (pp.falak.player), pid 7114 (pp.falak.player)

@@ -1,0 +1,16 @@
+[09:26:44] crash check (tablet, Android 14)
+[09:26:53] app running as pid 7114; sending it SIGABRT
+[09:27:00] after the signal: 7114 7239 (was 7114)
+[09:27:01] crash part of the system log: 2 lines, 0 from the crash dump
+[09:27:12] crash report on the next start (10 lines):
+--------- beginning of main
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Slow to open a playlist: 2 s from its saved copy
+playlist ready: saved copy read in 386 ms, lists made in 2307 ms, 2217 items, heap 8 of 576 MB
+Making the lists: names kept read 80 ms, unique ids 1 ms, tidy names 15 ms, tidy merge 95 ms, tidy 111 ms, groups 0 ms, copies 0 ms, lists 9 ms, top 10 0 ms, back on the main thread 2100 ms
+Playlist: XTREAM · 426 channels, 1080 films, 120 series · groups 22/12/6
+Tidy names true, merge true, own order false, own names 0
+Device: 2 cores, x86_64, 64-bit app
+
+[09:27:12] RESULT: !! the report has no crash details

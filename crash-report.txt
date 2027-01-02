@@ -1,0 +1,10 @@
+--------- beginning of main
+The Player 12.6 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+
+Slow to open a playlist: 2 s from its saved copy
+playlist ready: saved copy read in 386 ms, lists made in 2307 ms, 2217 items, heap 8 of 576 MB
+Making the lists: names kept read 80 ms, unique ids 1 ms, tidy names 15 ms, tidy merge 95 ms, tidy 111 ms, groups 0 ms, copies 0 ms, lists 9 ms, top 10 0 ms, back on the main thread 2100 ms
+Playlist: XTREAM · 426 channels, 1080 films, 120 series · groups 22/12/6
+Tidy names true, merge true, own order false, own names 0
+Device: 2 cores, x86_64, 64-bit app
+
