@@ -1788,7 +1788,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - **11.0's fix never ran on the owner's box**: its decoder is Realtek's, not HiSilicon's (`PlayableVideo.freshDecoder`).
   - **What is loaded before a picture starts** is said by hand (`ExoBuild.startMs` 1.5 s, `againMs` 3.5 s): Media3 1.11 (8.99) had gone from
     2.5 / 5 to 1 / 2 by itself. `[device] [stalls]` = `stalls.py`, a line that hiccups. **After a new Media3, compare its defaults.**
+    On a TV with 238,000 items, 18 times 2 minutes: 12.3 stopped 28 times (36 s), 12.5 26 (33 s), 12.6 20 (50 s): fewer stops, each longer, so not
+    a proven cure. The owner sees it on his TV only, with pause-live off; whether "Larger buffer" (4 s / 8 s) helps him is not known yet.
     `FreezeRule`: a wait while more keeps coming isn't a freeze. Steps say "nothing left to play" / "goes on after N s".
+  - TV, Recordings: a recording that ends took its card, and the remote, with it: the remote goes on to the saved ones (`HeldCard`).
   - `crash.sh` had proven nothing since 11.7 (it reused the open task): it starts the app afresh now.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
