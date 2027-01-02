@@ -1,0 +1,6 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+PlayableVideoTest > whatHisiliconCantDo STARTED
+PlayableVideoTest > whatHisiliconCantDo PASSED
+PlayableVideoTest > aNewDecoderForAnotherSizeOrAnother4K STARTED
+PlayableVideoTest > aNewDecoderForAnotherSizeOrAnother4K PASSED
