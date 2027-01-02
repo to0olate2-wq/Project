@@ -353,6 +353,12 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
             # (12.6) REFUSE=1: two channels the provider won't give (the app then looks for the same one elsewhere).
+            # ONE=1 (audit): one connection at a time, as many providers: a second one is refused while the first is still open.
+            if kind == "live" and os.environ.get("ONE"):
+                others = [k for k in list(STREAMS) if k != id(self)]
+                if others:
+                    sys.stderr.write("REFUSED %d while %s is open\n" % (sid, " ".join(str(STREAMS.get(k)) for k in others)))
+                    return self.send_error(403)
             if kind == "live" and os.environ.get("REFUSE") and sid in (57, 58):
                 return self.send_error(401)
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
