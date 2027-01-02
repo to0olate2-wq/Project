@@ -48,8 +48,21 @@ class FreshDecoder(builder: Builder) : MediaCodecVideoRenderer(builder) {
         // (On the player's own thread, just before the decoder is made: nothing on screen waits.)
         val left = bigClosedAt + REST_MS - SystemClock.elapsedRealtime()
         if (left in 1..REST_MS) SystemClock.sleep(left)
+        // (12.6) Another picture's decoder is still closing (the screen no longer waits for it): this one comes after it.
+        val until = SystemClock.elapsedRealtime() + CLOSING_MS
+        while (closing.get() > 0 && SystemClock.elapsedRealtime() < until) SystemClock.sleep(10)
         big = isBig(format)
         return super.getMediaCodecConfiguration(codecInfo, format, crypto, codecOperatingRate)
+    }
+
+    override fun releaseCodec() {
+        if (getCodec() == null) return super.releaseCodec()
+        closing.incrementAndGet()
+        try {
+            super.releaseCodec()
+        } finally {
+            closing.decrementAndGet()
+        }
     }
 
     override fun onCodecReleased(name: String) {
@@ -60,6 +73,12 @@ class FreshDecoder(builder: Builder) : MediaCodecVideoRenderer(builder) {
 
     companion object {
         const val REST_MS = 250L
+
+        /** How long a decoder waits for another to close, at most. */
+        private const val CLOSING_MS = 1_000L
+
+        /** Decoders closing now, in any player of the app. */
+        private val closing = java.util.concurrent.atomic.AtomicInteger()
 
         /** When a 4K decoder last closed, in any player of the app (the small pictures' too). */
         @Volatile private var bigClosedAt = -REST_MS

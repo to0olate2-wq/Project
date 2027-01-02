@@ -174,7 +174,7 @@ internal class DualPane(
     fun release() {
         player?.let {
             it.removeListener(listener)
-            it.release()
+            LetGo.release(it)
         }
         player = null
         view.player = null

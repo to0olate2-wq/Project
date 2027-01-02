@@ -40,6 +40,9 @@ def step(look, name, do, rest=2):
     real = [(ms, w) for ms, w in waits if not re.search(r"nSyncAndDrawFrame|HardwareRenderer|nativePollOnce", w)]
     sums.append((look, name, len(real), max([m for m, _ in real] or [0]), sum(m for m, _ in real)))
     say("%-8s %-34s waits %2d, longest %4d ms, %5d ms in all (drawing: %d)" % (*sums[-1], len(waits) - len(real)))
+    if sums[-1][3] > 1000:
+        for l in re.findall(r"FalakStep: (.*)", adb("logcat", "-d", "-s", "FalakStep:I"))[-25:]:
+            say("              step: " + l[:150])
     for ms, w in sorted(real, reverse=True)[:4]:
         say("            %4d ms  %s" % (ms, w[:170]))
 

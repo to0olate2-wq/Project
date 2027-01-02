@@ -76,20 +76,24 @@ internal fun PlayerActivity.startEngine(e: Engine, captions: Boolean = false) {
     applyDualVolume()
 }
 
-/** Releases whichever engine is running (keeps the activity's views). */
+/**
+ * Releases whichever engine is running (keeps the activity's views). [later]: nothing takes its place at once, so the main
+ * thread needn't wait for its decoder ([LetGo]).
+ */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.releaseEngine() {
+internal fun PlayerActivity.releaseEngine(later: Boolean = false) {
     // The buffer goes with the player (Listen mode, the mini player and the next start play directly or anew).
     releaseShift()
     stopAutoCaptions()
     exoCaptions = false
     exoSynced = false
     releaseSession()
+    if (later) exo?.let { LetGo.stop(it) }
     playerView.player = null
     exo?.let {
         it.removeListener(listener)
         if (isTvDevice) it.clearVideoFrameMetadataListener(frameMatch.frames)
-        it.release()
+        if (later) LetGo.release(it) else it.release()
     }
     exo = null
     vlc?.let {
@@ -108,7 +112,7 @@ internal fun PlayerActivity.releasePlayer() {
     val p = player ?: return
     // (Let go already: kept then, and a stopped player can't say any more that it had reached the end.)
     if (lettingGo) {
-        releaseEngine()
+        releaseEngine(later = true)
         return
     }
     saveProgress()
@@ -121,12 +125,13 @@ internal fun PlayerActivity.releasePlayer() {
         // (11.3) Casting: the Chromecast's place comes before this player's own, which stands still.
         resumePositionMs = castPlaceOf(ch) ?: p.currentPosition
     }
-    releaseEngine()
+    releaseEngine(later = true)
 }
 
 /** (12.6) Closing: the stream and the decoder are let go at once without waiting for them (see onPause). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.letGo() {
+    if (lettingGo) return
     val p = exo
     if (p == null) {
         releasePlayer()
@@ -137,7 +142,9 @@ internal fun PlayerActivity.letGo() {
     releaseShift()
     // (Its last words, "stopped", aren't a channel that failed.)
     p.removeListener(listener)
-    p.stop()
+    // (Its last picture stays until the lists are in front.)
+    playerView.setKeepContentOnPlayerReset(true)
+    LetGo.stop(p)
 }
 
 /** The media session for the engine now playing (Listen mode has its own, "listen"). */

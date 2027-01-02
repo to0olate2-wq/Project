@@ -238,7 +238,7 @@ internal fun PreviewPicture(
             when (event) {
                 Lifecycle.Event.ON_STOP -> {
                     // (A player the full player took over plays on there.)
-                    if (!PreviewHandoff.isGone(exo)) exo.stop()
+                    if (!PreviewHandoff.isGone(exo)) LetGo.stop(exo)
                     app.falak.player.OfflineCenter.streaming(exo, false)
                     PreviewPlayers.drop()
                 }
@@ -252,6 +252,7 @@ internal fun PreviewPicture(
                     app.falak.player.OfflineCenter.streaming(exo, true)
                     SmallPictures.playing(exo)
                     held[0] = false
+                    LetGo.show(exo, view)
                     exo.prepare()
                     exo.playWhenReady = true
                 }
@@ -259,6 +260,7 @@ internal fun PreviewPicture(
                     held[0] = false
                     app.falak.player.OfflineCenter.streaming(exo, true)
                     SmallPictures.playing(exo)
+                    LetGo.show(exo, view)
                     exo.prepare()
                     exo.playWhenReady = true
                 }
@@ -295,6 +297,7 @@ internal fun PreviewPicture(
         }
         held[0] = false
         SmallPictures.playing(exo)
+        LetGo.show(exo, view)
         exo.setMediaSource(source)
         exo.prepare()
         exo.playWhenReady = true
@@ -357,7 +360,7 @@ internal object SmallPictures {
 
     /** Stops them all but [except] (and one the full player took over: that is its own now). */
     fun stop(except: Player? = null) {
-        on.filter { it !== except && !PreviewHandoff.isGone(it) }.forEach { runCatching { it.stop() } }
+        on.filter { it !== except && !PreviewHandoff.isGone(it) }.forEach { runCatching { LetGo.stop(it) } }
     }
 }
 
@@ -442,7 +445,7 @@ internal object PreviewPlayers {
     /** A small picture is gone: its player is stopped and kept for the next one (main thread). */
     fun give(exo: ExoPlayer) {
         runCatching {
-            exo.stop()
+            LetGo.stop(exo)
             exo.clearMediaItems()
             exo.playWhenReady = false
         }
@@ -451,14 +454,14 @@ internal object PreviewPlayers {
             main.removeCallbacks(releaseSpare)
             main.postDelayed(releaseSpare, IDLE_MS)
         } else {
-            exo.release()
+            LetGo.release(exo)
         }
     }
 
     /** Lets the spare player go (the app went to the background, or none was needed for a while). */
     fun drop() {
         main.removeCallbacks(releaseSpare)
-        spare?.release()
+        spare?.let { LetGo.release(it) }
         spare = null
     }
 
@@ -556,8 +559,7 @@ internal object PreviewHandoff {
             mainHandler.removeCallbacks(expire)
         }
         runCatching {
-            h.player.stop()
-            h.player.release()
+            LetGo.release(h.player)
         }
         app.falak.player.OfflineCenter.streaming(h.player, false)
     }
@@ -623,7 +625,7 @@ internal object PreviewHandoff {
                 frameFor = id
                 at = android.os.SystemClock.uptimeMillis()
             }
-            handOver(l) ?: l.player.stop()
+            handOver(l) ?: LetGo.stop(l.player)
             then(rect)
         }
         if (sv == null || sv.width <= 0 || sv.height <= 0 || !sv.holder.surface.isValid) {

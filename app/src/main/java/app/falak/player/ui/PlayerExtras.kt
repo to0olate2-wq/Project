@@ -336,7 +336,8 @@ internal fun PlayerActivity.offerMini(takeFocus: Boolean = true) {
     val list = queue
     val at = index
     val ua = headersFor(ch).first
-    releasePlayer()
+    // (12.6: let go, not taken apart: Back stood still until the decoder had closed. The player closes now.)
+    letGo()
     MiniPlayerState.show(list, at, ua, repo.currentPlaylist?.id, takeFocus)
 }
 
